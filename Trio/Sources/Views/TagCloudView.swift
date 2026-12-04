@@ -7,6 +7,9 @@ struct TagCloudView: View {
     var tags: [String]
     var shouldParseToMmolL: Bool
 
+    var showsParameterHelp = false
+    @State private var selectedHelp: String?
+
     @Environment(\.colorScheme) var colorScheme
 
     @State private var totalHeight = CGFloat.zero // << variant for ScrollView/List
@@ -19,6 +22,14 @@ struct TagCloudView: View {
             }
         }
         .frame(height: totalHeight) // << variant for ScrollView/List
+        .alert("Algorithmus-Parameter", isPresented: Binding(
+            get: { selectedHelp != nil },
+            set: { if !$0 { selectedHelp = nil } }
+        )) {
+            Button("OK", role: .cancel) { selectedHelp = nil }
+        } message: {
+            Text(selectedHelp ?? "")
+        }
 //        .frame(maxHeight: totalHeight) // << variant for VStack
     }
 
@@ -85,9 +96,19 @@ struct TagCloudView: View {
 
         let formattedTextTag = formatGlucoseTags(textTag, isMmolL: isMmolL)
 
-        return ZStack {
+        return HStack(spacing: 4) {
             Text(formattedTextTag)
-                .padding(.horizontal, 10)
+            if showsParameterHelp {
+                Button {
+                    selectedHelp = parameterHelp(textTag)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .accessibilityLabel("Information: \(formattedTextTag)")
+                }
+                .buttonStyle(.plain)
+            }
+        }
+            .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .font(.subheadline)
                 .fontWeight(.semibold)
@@ -98,7 +119,33 @@ struct TagCloudView: View {
                     Capsule()
                         .stroke(colorOfTag.opacity(0.4), lineWidth: 2)
                 )
-        }
+    }
+
+    private func parameterHelp(_ tag: String) -> String {
+        let entries: [(String, String)] = [
+            ("Autosens ratio", "Autosens vergleicht beobachtete Glukoseänderungen mit der erwarteten Insulinwirkung. 1 bedeutet keine Anpassung; höhere Werte deuten auf modellierte Resistenz, niedrigere auf höhere Empfindlichkeit hin. Je nach Konfiguration beeinflusst der Faktor ISF und Basalberechnung."),
+            ("ISF", "Insulin Sensitivity Factor: erwartete Glukosesenkung pro Insulineinheit. Der Pfeil zeigt Ausgangswert und angepassten Wert. Ein kleinerer ISF bedeutet rechnerisch mehr Insulin für dieselbe Korrektur."),
+            ("COBpredBG", "Endwert der Prognose unter Berücksichtigung aktiven Insulins und modellierter Kohlenhydratresorption. Die Prognose hängt von der geschätzten Aufnahme ab und ist keine sichere Vorhersage."),
+            ("IOBpredBG", "Endwert der Prognose mit aktiver Insulinwirkung ohne fortgesetzte Kohlenhydratresorption wie im COB-Modell. Niedrige Werte zeigen ein mögliches Abfallrisiko."),
+            ("UAMpredBG", "Prognose für nicht angekündigte Mahlzeiten oder andere nicht erklärte Glukoseanstiege. Sie nutzt beobachtete Abweichungen von der erwarteten Insulinwirkung."),
+            ("COB", "Carbs on Board: geschätzte noch nicht resorbierte Kohlenhydrate in Gramm. Der Algorithmus modelliert die Aufnahme anhand eingegebener Kohlenhydrate und beobachteter Glukoseänderungen."),
+            ("Dev", "Deviation: aus der Differenz zwischen beobachteter und erwarteter Glukoseänderung abgeleitete Prognosekorrektur. Positive Werte können auf glukosesteigernde Einflüsse hinweisen, negative auf stärkere Senkung als erwartet."),
+            ("BGI", "Blood Glucose Impact: erwartete Glukoseänderung innerhalb von fünf Minuten durch die modellierte aktuelle Insulinaktivität. Negative Werte bedeuten eine erwartete Senkung."),
+            ("CR", "Carbohydrate Ratio: Gramm Kohlenhydrate pro Insulineinheit. Ein kleinerer Faktor entspricht rechnerisch mehr Insulin für dieselbe Kohlenhydratmenge."),
+            ("Target", "Glukoseziel des aktuellen Algorithmusdurchlaufs. Es dient als Referenz für die Berechnung des Insulinbedarfs und kann durch temporäre Ziele oder Anpassungen beeinflusst werden."),
+            ("minPredBG", "Aus relevanten Prognosemodellen abgeleiteter Mindestwert für die Dosierungsentscheidung. Ein niedriger Wert kann zusätzliche Insulinabgabe trotz hohem Endwert begrenzen."),
+            ("minGuardBG", "Sicherheitsrelevanter prognostizierter Mindestwert. Er dient zur Beurteilung eines drohenden Glukoseabfalls und kann zusätzliche Insulinabgabe begrenzen."),
+            ("TDD", "Total Daily Dose: ermittelte tägliche Gesamtinsulinmenge aus Basal- und Bolusinsulin. Je nach Konfiguration kann sie die dynamische Insulinempfindlichkeit beeinflussen."),
+            ("Eventual BG", "Prognostizierter Glukose-Endwert des Algorithmus. Er wird mit dem Ziel verglichen; Mindestprognosen und Sicherheitsgrenzen beeinflussen die endgültige Entscheidung zusätzlich."),
+            ("InsulinReq", "Berechneter zusätzlicher Insulinbedarf vor weiteren Begrenzungen. Er entspricht nicht zwingend der unmittelbar abgegebenen Menge; SMB-Grenzen und temporäre Basalraten können die Entscheidung verändern."),
+            ("IOB", "Insulin on Board: modellierte noch wirksame Insulinmenge aus vergangenen Abgaben einschließlich Abweichungen von der regulären Basalrate. Keine gemessene Insulinkonzentration."),
+            ("Expected Delta", "Erwartete kurzfristige Glukoseänderung, die der Algorithmus zum Vergleich mit dem beobachteten Trend verwendet."),
+            ("Min Delta", "Kleinere der vom Algorithmus betrachteten kurzfristigen Glukoseänderungen. Dient der vorsichtigen Bewertung des aktuellen Trends."),
+            ("Threshold", "Sicherheitsrelevanter Glukoseschwellenwert des Algorithmus. Bei entsprechend niedrigen Prognosen kann zusätzliche Insulinabgabe begrenzt werden."),
+            ("Smoothing", "Glättung der Glukosedaten zur Reduktion kurzfristiger Messschwankungen. Kann die Trendberechnung beeinflussen.")
+        ]
+        return entries.first { tag.lowercased().hasPrefix($0.0.lowercased() + ":") || tag.lowercased().hasPrefix($0.0.lowercased() + " ") }?.1
+            ?? "Zusätzliche Originalausgabe des Oref-Algorithmus. Die Bedeutung hängt von der aktiven Konfiguration ab."
     }
 
     /**
