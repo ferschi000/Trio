@@ -234,6 +234,18 @@ jobs:
           # Several patches may be added per submodule.
           # Adding comments (#) is strongly recommended to easily tell the individual patches apart.
 
+      - name: Normalize custom iOS app icon
+        run: |
+          set -euo pipefail
+          icon="Trio/Resources/Assets.xcassets/app_icons/trioBlack.appiconset/trioBlack.png"
+          sips -g format -g pixelWidth -g pixelHeight -g hasAlpha "$icon"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          sips -s format jpeg -s formatOptions 100 -z 1024 1024 "$icon" --out "$tmp/icon.jpg"
+          sips -s format png "$tmp/icon.jpg" --out "$tmp/icon.png"
+          sips -g format -g pixelWidth -g pixelHeight -g hasAlpha "$tmp/icon.png"
+          cp "$tmp/icon.png" "$icon"
+
       # Optional: silence the startup warning shown on builds made from a branch other
       # than main. Off unless you deliberately set the repository variable
       # DEV_BRANCH_WARNING_DISABLED to true (Settings > Secrets and variables > Actions
