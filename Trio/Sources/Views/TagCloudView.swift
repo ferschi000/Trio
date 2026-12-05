@@ -9,6 +9,7 @@ struct TagCloudView: View {
 
     var showsParameterHelp = false
     @State private var selectedHelp: String?
+    @State private var selectedHelpTitle = ""
 
     @Environment(\.colorScheme) var colorScheme
 
@@ -22,7 +23,7 @@ struct TagCloudView: View {
             }
         }
         .frame(height: totalHeight) // << variant for ScrollView/List
-        .alert("Algorithmus-Parameter", isPresented: Binding(
+        .alert(selectedHelpTitle, isPresented: Binding(
             get: { selectedHelp != nil },
             set: { if !$0 { selectedHelp = nil } }
         )) {
@@ -100,6 +101,7 @@ struct TagCloudView: View {
             Text(formattedTextTag)
             if showsParameterHelp {
                 Button {
+                    selectedHelpTitle = parameterTitle(textTag)
                     selectedHelp = parameterHelp(textTag)
                 } label: {
                     Image(systemName: "info.circle")
@@ -119,6 +121,18 @@ struct TagCloudView: View {
                     Capsule()
                         .stroke(colorOfTag.opacity(0.4), lineWidth: 2)
                 )
+    }
+
+    private func parameterTitle(_ tag: String) -> String {
+        let trimmed = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let colon = trimmed.firstIndex(of: ":") {
+            return String(trimmed[..<colon]).trimmingCharacters(in: .whitespaces)
+        }
+        // Some oref metrics use a space instead of a colon before their value.
+        if let range = trimmed.range(of: #"\s+[+-]?\d"#, options: .regularExpression) {
+            return String(trimmed[..<range.lowerBound])
+        }
+        return trimmed
     }
 
     private func parameterHelp(_ tag: String) -> String {
