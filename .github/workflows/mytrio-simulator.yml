@@ -38,6 +38,18 @@ jobs:
           xcrun --sdk iphonesimulator --show-sdk-version
           bash scripts/mytrio/test-mode.sh
 
+      - name: Normalize the existing iOS app icon for asset compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          icon="Trio/Resources/Assets.xcassets/app_icons/trioBlack.appiconset/trioBlack.png"
+          temp_icon=$(mktemp -d)
+          trap 'rm -rf "$temp_icon"' EXIT
+          sips -s format jpeg -s formatOptions 100 -z 1024 1024 "$icon" --out "$temp_icon/icon.jpg"
+          sips -s format png "$temp_icon/icon.jpg" --out "$temp_icon/icon.png"
+          sips -g pixelWidth -g pixelHeight -g hasAlpha "$temp_icon/icon.png"
+          cp "$temp_icon/icon.png" "$icon"
+
       - name: Build unsigned iPhone Simulator app
         shell: bash
         run: |

@@ -26,7 +26,7 @@
     ".github/workflows/mytrio-simulator.yml": {
       "entries": [
         null,
-        "100644 dd6e649716a26ef9dd9e788fcd8c2372706bdeed"
+        "100644 f0f0b98d1af675d686725dfcf98ae56a4c6ddc32"
       ],
       "purpose": "Branch-scoped unsigned iOS Simulator compilation and artifact upload with read-only permissions"
     },
