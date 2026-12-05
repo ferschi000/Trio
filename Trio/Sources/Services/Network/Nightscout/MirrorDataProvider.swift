@@ -29,8 +29,8 @@ final class MirrorDataProvider: ObservableObject {
         let current = generation
         refreshTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let self, self.generation == current else { return }
-                await self.refresh(generation: current)
+                guard self?.generation == current else { return }
+                await self?.refresh(generation: current)
                 do {
                     try await Task.sleep(nanoseconds: 30_000_000_000)
                 } catch { return }
@@ -77,8 +77,22 @@ final class MirrorDataProvider: ObservableObject {
     /// The future view must call this on foreground entry and on its display timer.
     func invalidateIfExpired(now: Date = Date()) {
         guard case let .available(snapshot) = state else { return }
-        guard now.timeIntervalSince(snapshot.fetchedAt) >= 60 ||
-              now < snapshot.fetchedAt else { return }
-        state = .stale
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let standard = ISO8601DateFormatter()
+        let timestamp = snapshot.device.openaps.suggested.timestamp
+        guard let decisionDate = fractional.date(from: timestamp) ?? standard.date(from: timestamp),
+              let latest = snapshot.glucose.last else {
+            state = .incompatible
+            return
+        }
+        let glucoseDate = Date(timeIntervalSince1970: latest.date / 1000)
+        if now.timeIntervalSince(snapshot.fetchedAt) >= 60 || now < snapshot.fetchedAt ||
+            now.timeIntervalSince(decisionDate) > 600 ||
+            now.timeIntervalSince(glucoseDate) > 600 ||
+            decisionDate.timeIntervalSince(now) > 60 ||
+            glucoseDate.timeIntervalSince(now) > 60 {
+            state = .stale
+        }
     }
 }
