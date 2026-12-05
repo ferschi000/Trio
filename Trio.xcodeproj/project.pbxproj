@@ -7,6 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F7000000000011 /* MirrorSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000011 /* MirrorSettingsView.swift */; };
+		A1B2C3D4E5F7000000000010 /* MirrorHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000010 /* MirrorHomeView.swift */; };
+		A1B2C3D4E5F700000000000F /* MirrorChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000F /* MirrorChartView.swift */; };
+		A1B2C3D4E5F700000000000E /* MirrorLaunchPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000E /* MirrorLaunchPolicyTests.swift */; };
+		A1B2C3D4E5F700000000000D /* MirrorAlgorithmDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000D /* MirrorAlgorithmDetailsView.swift */; };
+		A1B2C3D4E5F700000000000C /* MirrorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* MirrorRootView.swift */; };
+		A1B2C3D4E5F700000000000B /* MirrorConnectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */; };
+		A1B2C3D4E5F700000000000A /* MirrorChartData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000A /* MirrorChartData.swift */; };
+		A1B2C3D4E5F7000000000009 /* MirrorModeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */; };
+		A1B2C3D4E5F7000000000008 /* MirrorOperatingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */; };
+		A1B2C3D4E5F7000000000007 /* MirrorDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */; };
+		A1B2C3D4E5F7000000000006 /* MirrorProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */; };
+		A1B2C3D4E5F7000000000005 /* MirrorTreatmentHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000005 /* MirrorTreatmentHistory.swift */; };
+		A1B2C3D4E5F7000000000004 /* MirrorGlucoseHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000004 /* MirrorGlucoseHistory.swift */; };
+		A1B2C3D4E5F7000000000003 /* MirrorCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000003 /* MirrorCredentialStore.swift */; };
+		A1B2C3D4E5F7000000000002 /* MirrorReadClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000002 /* MirrorReadClient.swift */; };
+		A1B2C3D4E5F7000000000001 /* MirrorCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000001 /* MirrorCompatibility.swift */; };
 		041D1E995A6AE92E9289DC49 /* TreatmentsDataFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D1A7CA8C10C4403D4BBFA7 /* TreatmentsDataFlow.swift */; };
 		0D9A5E34A899219C5C4CDFAF /* HistoryStateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9455FA2D92E77A6C4AFED8A3 /* HistoryStateModel.swift */; };
 		110AEDE32C5193D200615CC9 /* BolusIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110AEDE02C5193D100615CC9 /* BolusIntent.swift */; };
@@ -1106,6 +1123,23 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F6000000000011 /* MirrorSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorSettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000010 /* MirrorHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorHomeView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000F /* MirrorChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorChartView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000E /* MirrorLaunchPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorLaunchPolicyTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000D /* MirrorAlgorithmDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorAlgorithmDetailsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000C /* MirrorRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorRootView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorConnectionStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000000A /* MirrorChartData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorChartData.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorModeController.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorOperatingMode.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorDataProvider.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorProfile.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000005 /* MirrorTreatmentHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorTreatmentHistory.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000004 /* MirrorGlucoseHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorGlucoseHistory.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000003 /* MirrorCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorCredentialStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000002 /* MirrorReadClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorReadClient.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000001 /* MirrorCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorCompatibility.swift; sourceTree = "<group>"; };
 		10E61A0885164081B57C357C /* NightscoutUploadSerializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightscoutUploadSerializer.swift; sourceTree = "<group>"; };
 		110AEDE02C5193D100615CC9 /* BolusIntent.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BolusIntent.swift; sourceTree = "<group>"; };
 		110AEDE12C5193D100615CC9 /* BolusIntentRequest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BolusIntentRequest.swift; sourceTree = "<group>"; };
@@ -2491,6 +2525,7 @@
 		3811DE1425C9D40400A708ED /* Router */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F600000000000C /* MirrorRootView.swift */,
 				3811DE1525C9D40400A708ED /* Screen.swift */,
 				3811DE1625C9D40400A708ED /* Router.swift */,
 			);
@@ -2535,6 +2570,9 @@
 		3811DE2C25C9D49500A708ED /* View */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F6000000000011 /* MirrorSettingsView.swift */,
+				A1B2C3D4E5F6000000000010 /* MirrorHomeView.swift */,
+				A1B2C3D4E5F600000000000F /* MirrorChartView.swift */,
 				3811DE2E25C9D49500A708ED /* HomeRootView.swift */,
 				7A11AC0DE000000000000006 /* HomeRootView+Refresh.swift */,
 				7A11AC0DE000000000000011 /* HomeLayout.swift */,
@@ -2554,6 +2592,7 @@
 		3811DE3825C9D4A100A708ED /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F600000000000D /* MirrorAlgorithmDetailsView.swift */,
 				3811DE3D25C9D4A100A708ED /* SettingsDataFlow.swift */,
 				3811DE3E25C9D4A100A708ED /* SettingsProvider.swift */,
 				3811DE3925C9D4A100A708ED /* SettingsStateModel.swift */,
@@ -2630,6 +2669,17 @@
 		3811DE9825C9D88300A708ED /* Storage */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */,
+				A1B2C3D4E5F600000000000A /* MirrorChartData.swift */,
+				A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */,
+				A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */,
+				A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */,
+				A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */,
+				A1B2C3D4E5F6000000000005 /* MirrorTreatmentHistory.swift */,
+				A1B2C3D4E5F6000000000004 /* MirrorGlucoseHistory.swift */,
+				A1B2C3D4E5F6000000000003 /* MirrorCredentialStore.swift */,
+				A1B2C3D4E5F6000000000002 /* MirrorReadClient.swift */,
+				A1B2C3D4E5F6000000000001 /* MirrorCompatibility.swift */,
 				383948D525CD4D8900E91849 /* FileStorage.swift */,
 				3811DE9C25C9D88300A708ED /* KeyValueStorage.swift */,
 				3811DE9925C9D88300A708ED /* Cache */,
@@ -2906,6 +2956,7 @@
 		388E595925AD948C0019842D /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F600000000000E /* MirrorLaunchPolicyTests.swift */,
 				388E595825AD948C0019842D /* Trio.app */,
 				38FCF3ED25E9028E0078B0D1 /* TrioTests.xctest */,
 				6B1A8D172B14D91600E76752 /* LiveActivityExtension.appex */,
@@ -5210,6 +5261,22 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F7000000000011 /* MirrorSettingsView.swift in Sources */,
+				A1B2C3D4E5F7000000000010 /* MirrorHomeView.swift in Sources */,
+				A1B2C3D4E5F700000000000F /* MirrorChartView.swift in Sources */,
+				A1B2C3D4E5F700000000000D /* MirrorAlgorithmDetailsView.swift in Sources */,
+				A1B2C3D4E5F700000000000C /* MirrorRootView.swift in Sources */,
+				A1B2C3D4E5F700000000000B /* MirrorConnectionStore.swift in Sources */,
+				A1B2C3D4E5F700000000000A /* MirrorChartData.swift in Sources */,
+				A1B2C3D4E5F7000000000009 /* MirrorModeController.swift in Sources */,
+				A1B2C3D4E5F7000000000008 /* MirrorOperatingMode.swift in Sources */,
+				A1B2C3D4E5F7000000000007 /* MirrorDataProvider.swift in Sources */,
+				A1B2C3D4E5F7000000000006 /* MirrorProfile.swift in Sources */,
+				A1B2C3D4E5F7000000000005 /* MirrorTreatmentHistory.swift in Sources */,
+				A1B2C3D4E5F7000000000004 /* MirrorGlucoseHistory.swift in Sources */,
+				A1B2C3D4E5F7000000000003 /* MirrorCredentialStore.swift in Sources */,
+				A1B2C3D4E5F7000000000002 /* MirrorReadClient.swift in Sources */,
+				A1B2C3D4E5F7000000000001 /* MirrorCompatibility.swift in Sources */,
 				DD5DC9F12CF3D97C00AB8703 /* AdjustmentsStateModel+Overrides.swift in Sources */,
 				3811DE2325C9D48300A708ED /* MainDataFlow.swift in Sources */,
 				C2A0A42F2CE03131003B98E8 /* ConstantValues.swift in Sources */,
@@ -5957,6 +6024,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F700000000000E /* MirrorLaunchPolicyTests.swift in Sources */,
 				3B5CD2C92D4AECD500CE213C /* ProfileCarbsTests.swift in Sources */,
 				3BEDC9932EEB27B600AC6492 /* IobConsecutiveEventsTests.swift in Sources */,
 				3B1DB90F2E63C14C00BD814B /* DetermineBasalLowEventualGlucoseTests.swift in Sources */,
