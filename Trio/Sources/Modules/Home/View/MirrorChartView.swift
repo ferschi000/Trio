@@ -5,6 +5,13 @@ import Charts
 struct MirrorChartView: View {
     let data: MirrorChartData
 
+    private var timeDomain: ClosedRange<Date> {
+        let end = data.glucose.last?.date ?? Date()
+        let start = end.addingTimeInterval(-86_400)
+        let forecastEnd = data.forecasts.compactMap { $0.points.last?.date }.max() ?? end
+        return start...max(end, forecastEnd)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Glukoseverlauf · mg/dL").font(.headline)
@@ -25,6 +32,7 @@ struct MirrorChartView: View {
                     }
                 }
             }
+            .chartXScale(domain: timeDomain)
             .frame(height: 220)
             Text("Punkte: Messwerte. Gestrichelte Linien: übermittelte Prognosen, keine Messwerte.")
                 .font(.caption)
@@ -40,6 +48,7 @@ struct MirrorChartView: View {
                     }
                 }
             }
+            .chartXScale(domain: timeDomain)
             .frame(height: 100)
             Text("Gemeldete Bolusereignisse · IE").font(.headline)
             Chart {
@@ -49,6 +58,7 @@ struct MirrorChartView: View {
                         .foregroundStyle(by: .value("Typ", event.kind.rawValue))
                 }
             }
+            .chartXScale(domain: timeDomain)
             .frame(height: 100)
             Text("Kohlenhydrate · g").font(.headline)
             Chart {
@@ -57,6 +67,7 @@ struct MirrorChartView: View {
                               y: .value("Kohlenhydrate", event.value))
                 }
             }
+            .chartXScale(domain: timeDomain)
             .frame(height: 100)
             Text("Nightscout-Historie. Fehlende Ereignisse bedeuten nicht, dass keine Abgabe stattgefunden hat.")
                 .font(.caption)
