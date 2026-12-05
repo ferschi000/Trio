@@ -100,14 +100,28 @@ enum MirrorCompatibility {
                decision.ISF, decision.CR, decision.current_target, decision.insulinReq].allSatisfy({ $0.isFinite }),
               decision.bg > 0, decision.ISF > 0, decision.CR > 0,
               decision.current_target > 0, decision.COB >= 0 else { throw Failure.invalidPayload }
+        if let forecast = decision.predBGs {
+            for curve in [forecast.IOB, forecast.ZT, forecast.COB, forecast.UAM].compactMap({ $0 }) {
+                guard !curve.isEmpty, curve.count <= 288,
+                      curve.allSatisfy({ (1...1000).contains($0) }) else {
+                    throw Failure.invalidPayload
+                }
+            }
+        }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let fallback = ISO8601DateFormatter()
+        var dates: [Date] = []
         for value in [snapshot.created_at, decision.timestamp] {
             guard let date = formatter.date(from: value) ?? fallback.date(from: value),
                   maximumAge.isFinite, maximumAge > 0,
                   now.timeIntervalSince(date) >= -60,
                   now.timeIntervalSince(date) <= maximumAge else { throw Failure.staleTimestamp }
+            dates.append(date)
+        }
+        guard dates[1].timeIntervalSince(dates[0]) <= 60,
+              dates[0].timeIntervalSince(dates[1]) <= maximumAge else {
+            throw Failure.staleTimestamp
         }
         return snapshot
     }
