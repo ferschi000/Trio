@@ -14,8 +14,21 @@ struct MirrorChartView: View {
                               y: .value("Glukose", point.value))
                         .foregroundStyle(Color.primary)
                 }
+                ForEach(data.forecasts) { curve in
+                    ForEach(curve.points) { point in
+                        LineMark(x: .value("Zeit", point.date),
+                                 y: .value("Glukose", point.value),
+                                 series: .value("Prognose", curve.id))
+                            .foregroundStyle(by: .value("Prognose", curve.id))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                            .interpolationMethod(.linear)
+                    }
+                }
             }
             .frame(height: 220)
+            Text("Punkte: Messwerte. Gestrichelte Linien: übermittelte Prognosen, keine Messwerte.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Text("Gemeldete temporäre Basalraten · IE/h").font(.headline)
             Chart {
                 ForEach(data.events.filter { $0.kind == .basal }) { event in
