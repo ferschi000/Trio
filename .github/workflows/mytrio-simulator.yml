@@ -57,6 +57,21 @@ jobs:
           test -d "$app"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/mytrio-artifacts/myTrio-Simulator.zip"
 
+      - name: Show compiler diagnostics in the GitHub check
+        if: failure()
+        run: |
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "mytrio-artifacts" / "build.log"
+          if path.exists():
+              lines = path.read_text(errors="replace").splitlines()
+              errors = [line.strip() for line in lines if "error:" in line or "failed" in line.lower()]
+              for line in (errors or lines[-15:])[-20:]:
+                  print("::error::" + line[:1000].replace("%", "%25"))
+          PYTHON
+
       - name: Upload Simulator app and build log
         if: always()
         uses: actions/upload-artifact@v4
