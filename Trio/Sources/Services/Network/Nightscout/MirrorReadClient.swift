@@ -44,6 +44,7 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
         case deviceStatus = "devicestatus.json"
         case entries = "entries.json"
         case treatments = "treatments.json"
+        case profile = "profile.json"
     }
 
     private func read(_ endpoint: Endpoint) async throws -> Data {
@@ -54,7 +55,7 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
         }
         var items = [URLQueryItem(name: "token", value: token)]
         switch endpoint {
-        case .status: break
+        case .status, .profile: break
         case .deviceStatus: items.append(URLQueryItem(name: "count", value: "1"))
         case .entries: items.append(URLQueryItem(name: "count", value: "288"))
         case .treatments: items.append(URLQueryItem(name: "count", value: "1000"))
@@ -109,6 +110,7 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
         let device: MirrorCompatibility.Snapshot
         let glucose: [MirrorGlucoseHistory.Entry]
         let treatments: [MirrorTreatmentHistory.Entry]
+        let profile: MirrorProfile.Profile
         let fetchedAt: Date
     }
 
@@ -118,12 +120,14 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
         let device = try await read(.deviceStatus)
         let glucose = try await read(.entries)
         let treatments = try await read(.treatments)
+        let profile = try await read(.profile)
         let now = Date()
         return try DisplaySnapshot(
             device: MirrorCompatibility.validate(statusData: status, deviceData: device,
                 approved: MirrorCompatibility.initialVersions, now: now),
             glucose: MirrorGlucoseHistory.decode(glucose, now: now),
             treatments: MirrorTreatmentHistory.decode(treatments, now: now),
+            profile: MirrorProfile.decode(profile, now: now),
             fetchedAt: now
         )
     }
