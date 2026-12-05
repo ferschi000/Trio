@@ -48,6 +48,7 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
     }
 
     private func read(_ endpoint: Endpoint) async throws -> Data {
+        try Task.checkCancellation()
         let url = baseURL.appendingPathComponent("api").appendingPathComponent("v1")
             .appendingPathComponent(endpoint.rawValue)
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
