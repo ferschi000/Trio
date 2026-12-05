@@ -8,6 +8,7 @@ struct MirrorSettingsView: View {
     @State private var testing = false
     @State private var result: String?
     @State private var task: Task<Void, Never>?
+    @State private var generation = UUID()
 
     var body: some View {
         Form {
@@ -49,13 +50,20 @@ struct MirrorSettingsView: View {
             } catch { result = "Gespeicherte Verbindung nicht verfügbar." }
         }
         .onDisappear {
+            generation = UUID()
             task?.cancel()
             task = nil
             testing = false
             token = ""
             result = nil
         }
-        .onChange(of: server) { _, _ in result = nil }
+        .onChange(of: server) { old, new in
+            guard old != new else { return }
+            if let saved = try? MirrorConnectionStore.load(), saved.server.absoluteString != new, token == saved.token {
+                token = ""
+            }
+            result = nil
+        }
         .onChange(of: token) { _, _ in result = nil }
         .disabled(testing)
     }
@@ -65,16 +73,19 @@ struct MirrorSettingsView: View {
         result = nil
         testing = true
         let candidate = token
+        let current = UUID()
+        generation = current
         task = Task {
-            defer { testing = false }
+            defer { if generation == current { testing = false; task = nil } }
             do {
                 let client = try MirrorReadClient(baseURL: url, token: candidate)
                 _ = try await client.fetchDisplaySnapshot()
                 try Task.checkCancellation()
+                guard generation == current else { return }
                 try MirrorConnectionStore.save(.init(server: url, token: candidate))
                 result = "Verbindung geprüft und gespeichert. Mirror bleibt deaktiviert."
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, generation == current else { return }
                 result = "Verbindung oder Kompatibilitätsprüfung fehlgeschlagen."
             }
         }
