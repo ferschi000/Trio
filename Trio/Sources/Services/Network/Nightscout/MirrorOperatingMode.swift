@@ -29,3 +29,25 @@ enum MirrorOperatingMode: String {
         defaults.set(mode.rawValue, forKey: key)
     }
 }
+
+
+/// Cold-launch routing policy. No therapy services are resolved here.
+/// Mirror remains blocked until the complete launch graph has been audited.
+enum MirrorLaunchPolicy {
+    enum Route: Equatable {
+        case existingNormal
+        case isolatedMirror
+        case blocked
+    }
+
+    static func route(
+        selection: MirrorOperatingMode.Selection,
+        isolationVerified: Bool = false
+    ) -> Route {
+        switch selection {
+        case .selected(.normal): return .existingNormal
+        case .selected(.mirror): return isolationVerified ? .isolatedMirror : .blocked
+        case .invalid: return .blocked
+        }
+    }
+}
