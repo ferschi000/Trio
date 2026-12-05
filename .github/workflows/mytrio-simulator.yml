@@ -1,0 +1,67 @@
+name: Build myTrio for Simulator
+run-name: myTrio Simulator • ${{ github.sha }}
+on:
+  push:
+    branches: [myTrio-dev-architecture]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mytrio-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/myTrio-dev-architecture'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Verify the upstream tree
+        run: python3 scripts/mytrio/check-integrity.py
+
+      - name: Select Xcode and test the presentation preference
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode_26.5.app ]]; then
+            sudo xcode-select --switch /Applications/Xcode_26.5.app/Contents/Developer
+          fi
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          bash scripts/mytrio/test-mode.sh
+
+      - name: Build unsigned iPhone Simulator app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mytrio-artifacts"
+          xcodebuild build \
+            -workspace Trio.xcworkspace \
+            -scheme Trio \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/mytrio-derived" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM= \
+            2>&1 | tee "$RUNNER_TEMP/mytrio-artifacts/build.log"
+          products="$RUNNER_TEMP/mytrio-derived/Build/Products/Debug-iphonesimulator"
+          app="$products/Trio.app"
+          test -d "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/mytrio-artifacts/myTrio-Simulator.zip"
+
+      - name: Upload Simulator app and build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myTrio-Simulator
+          path: ${{ runner.temp }}/mytrio-artifacts
+          if-no-files-found: warn
+          retention-days: 7

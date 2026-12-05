@@ -23,6 +23,13 @@
       ],
       "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
     },
+    ".github/workflows/mytrio-simulator.yml": {
+      "entries": [
+        null,
+        "100644 ecd840cc2cea7813c5ce23964d26d13866800f99"
+      ],
+      "purpose": "Branch-scoped unsigned iOS Simulator compilation and artifact upload with read-only permissions"
+    },
     ".github/workflows/mytrio-upstream.yml": {
       "entries": [
         null,
