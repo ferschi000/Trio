@@ -65,6 +65,7 @@ final class MirrorDataProvider: ObservableObject {
             case is MirrorCompatibility.Failure,
                  is MirrorGlucoseHistory.Failure,
                  is MirrorTreatmentHistory.Failure,
+                 is MirrorProfile.Failure,
                  is DecodingError:
                 state = .incompatible
             default:
