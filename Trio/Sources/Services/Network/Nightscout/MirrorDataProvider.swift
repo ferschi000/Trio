@@ -9,6 +9,9 @@ final class MirrorDataProvider: ObservableObject {
         case loading
         case available(MirrorReadClient.DisplaySnapshot)
         case unavailable
+        case incompatible
+        case unapprovedVersion
+        case unsafePermissions
         case stale
     }
 
@@ -51,7 +54,22 @@ final class MirrorDataProvider: ObservableObject {
             state = .available(snapshot)
         } catch {
             guard generation == current, !Task.isCancelled else { return }
-            state = .unavailable
+            switch error {
+            case MirrorCompatibility.Failure.staleTimestamp,
+                 MirrorGlucoseHistory.Failure.staleHistory:
+                state = .stale
+            case MirrorCompatibility.Failure.unapprovedVersion:
+                state = .unapprovedVersion
+            case MirrorCompatibility.Failure.unsafePermissions:
+                state = .unsafePermissions
+            case is MirrorCompatibility.Failure,
+                 is MirrorGlucoseHistory.Failure,
+                 is MirrorTreatmentHistory.Failure,
+                 is DecodingError:
+                state = .incompatible
+            default:
+                state = .unavailable
+            }
         }
     }
 
