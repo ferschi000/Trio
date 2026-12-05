@@ -23,12 +23,12 @@ enum MirrorGlucoseHistory {
         let nowMilliseconds = now.timeIntervalSince1970 * 1000
         guard entries.allSatisfy({
             $0.type == "sgv" && (20...600).contains($0.sgv) &&
-                $0.date.isFinite && $0.date >= nowMilliseconds - 86_400_000 &&
+                $0.date.isFinite && $0.date >= nowMilliseconds - 86_520_000 &&
                 $0.date <= nowMilliseconds + 60_000
         }) else {
             throw Failure.invalidHistory
         }
-        let sorted = entries.sorted { $0.date < $1.date }
+        let sorted = entries.filter { $0.date >= nowMilliseconds - 86_400_000 }.sorted { $0.date < $1.date }
         guard Set(sorted.map { $0.date }).count == sorted.count,
               let latest = sorted.last else {
             throw Failure.invalidHistory
