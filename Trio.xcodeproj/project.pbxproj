@@ -15,7 +15,6 @@
 		A1B2C3D4E5F700000000000C /* MirrorRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* MirrorRootView.swift */; };
 		A1B2C3D4E5F700000000000B /* MirrorConnectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */; };
 		A1B2C3D4E5F700000000000A /* MirrorChartData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000A /* MirrorChartData.swift */; };
-		A1B2C3D4E5F7000000000009 /* MirrorModeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */; };
 		A1B2C3D4E5F7000000000008 /* MirrorOperatingMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */; };
 		A1B2C3D4E5F7000000000007 /* MirrorDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */; };
 		A1B2C3D4E5F7000000000006 /* MirrorProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */; };
@@ -1131,7 +1130,6 @@
 		A1B2C3D4E5F600000000000C /* MirrorRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorRootView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorConnectionStore.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000A /* MirrorChartData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorChartData.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorModeController.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorOperatingMode.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorDataProvider.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorProfile.swift; sourceTree = "<group>"; };
@@ -2671,7 +2669,6 @@
 			children = (
 				A1B2C3D4E5F600000000000B /* MirrorConnectionStore.swift */,
 				A1B2C3D4E5F600000000000A /* MirrorChartData.swift */,
-				A1B2C3D4E5F6000000000009 /* MirrorModeController.swift */,
 				A1B2C3D4E5F6000000000008 /* MirrorOperatingMode.swift */,
 				A1B2C3D4E5F6000000000007 /* MirrorDataProvider.swift */,
 				A1B2C3D4E5F6000000000006 /* MirrorProfile.swift */,
@@ -5268,7 +5265,6 @@
 				A1B2C3D4E5F700000000000C /* MirrorRootView.swift in Sources */,
 				A1B2C3D4E5F700000000000B /* MirrorConnectionStore.swift in Sources */,
 				A1B2C3D4E5F700000000000A /* MirrorChartData.swift in Sources */,
-				A1B2C3D4E5F7000000000009 /* MirrorModeController.swift in Sources */,
 				A1B2C3D4E5F7000000000008 /* MirrorOperatingMode.swift in Sources */,
 				A1B2C3D4E5F7000000000007 /* MirrorDataProvider.swift in Sources */,
 				A1B2C3D4E5F7000000000006 /* MirrorProfile.swift in Sources */,
