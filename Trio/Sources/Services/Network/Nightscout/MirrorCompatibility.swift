@@ -7,12 +7,18 @@ enum MirrorCompatibility {
         case unapprovedVersion
         case invalidPayload
         case staleTimestamp
+        case unsafeServerStatus
+        case unsupportedUnits
+        case unsafePermissions
     }
 
     struct ApprovedVersions {
         let nightscout: String
         let trio: String
     }
+
+    // Initial candidate pair; full endpoint and integration tests are still required.
+    static let initialVersions = ApprovedVersions(nightscout: "15.0.9", trio: "1.0.2")
 
     struct Snapshot: Decodable {
         let device: String
@@ -48,6 +54,19 @@ enum MirrorCompatibility {
 
     private struct ServerStatus: Decodable {
         let version: String
+        let status: String
+        let apiEnabled: Bool
+        let runtimeState: String
+        let settings: Settings
+        let authorized: Authorization
+
+        struct Settings: Decodable {
+            let units: String
+        }
+
+        struct Authorization: Decodable {
+            let permissionGroups: [[String]]
+        }
     }
 
     /// No implicit version approval. The caller must supply a reviewed pair.
@@ -61,6 +80,14 @@ enum MirrorCompatibility {
     ) throws -> Snapshot {
         let decoder = JSONDecoder()
         let status = try decoder.decode(ServerStatus.self, from: statusData)
+        guard status.status == "ok", status.apiEnabled, status.runtimeState == "loaded" else {
+            throw Failure.unsafeServerStatus
+        }
+        guard status.settings.units == "mg/dl" else { throw Failure.unsupportedUnits }
+        let permissions = status.authorized.permissionGroups.flatMap { $0 }
+        guard !permissions.isEmpty, Set(permissions) == Set(["*:*:read"]) else {
+            throw Failure.unsafePermissions
+        }
         let snapshots = try decoder.decode([Snapshot].self, from: deviceData)
         guard snapshots.count == 1, let snapshot = snapshots.first,
               snapshot.device == "Trio" else { throw Failure.invalidPayload }
