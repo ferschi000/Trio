@@ -22,6 +22,18 @@ struct MirrorAlgorithmDetailsView: View {
         append("ISF", decision.ISF)
         append("CR", decision.CR)
         append("Target", decision.current_target)
+        let optionalTags: [(String, Double?)] = [
+            ("Min Delta", decision.minDelta),
+            ("Expected Delta", decision.expectedDelta),
+            ("minGuardBG", decision.minGuardBG),
+            ("minPredBG", decision.minPredBG),
+            ("Threshold", decision.threshold),
+            ("TDD", decision.TDD),
+            ("Sensitivity Ratio", decision.sensitivityRatio)
+        ]
+        for (name, value) in optionalTags {
+            if let value { append(name, value) }
+        }
         var seen = Set<String>()
         return result.filter { seen.insert($0).inserted }
     }
