@@ -42,6 +42,8 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
     private enum Endpoint: String {
         case status = "status.json"
         case deviceStatus = "devicestatus.json"
+        case entries = "entries.json"
+        case treatments = "treatments.json"
     }
 
     private func read(_ endpoint: Endpoint) async throws -> Data {
@@ -51,8 +53,20 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
             throw Failure.invalidEndpoint
         }
         var items = [URLQueryItem(name: "token", value: token)]
-        if endpoint == .deviceStatus {
-            items.append(URLQueryItem(name: "count", value: "1"))
+        switch endpoint {
+        case .status: break
+        case .deviceStatus: items.append(URLQueryItem(name: "count", value: "1"))
+        case .entries: items.append(URLQueryItem(name: "count", value: "288"))
+        case .treatments: items.append(URLQueryItem(name: "count", value: "1000"))
+        }
+        if endpoint == .entries || endpoint == .treatments {
+            let formatter = ISO8601DateFormatter()
+            let cutoff = Date().addingTimeInterval(-86_400)
+            if endpoint == .entries {
+                items.append(URLQueryItem(name: "find[date][$gte]", value: String(Int64(cutoff.timeIntervalSince1970 * 1000))))
+            } else {
+                items.append(URLQueryItem(name: "find[created_at][$gte]", value: formatter.string(from: cutoff)))
+            }
         }
         components.queryItems = items
         guard let requestURL = components.url else { throw Failure.invalidEndpoint }
@@ -88,6 +102,29 @@ final class MirrorReadClient: NSObject, URLSessionTaskDelegate {
             deviceData: device,
             approved: MirrorCompatibility.initialVersions,
             now: Date()
+        )
+    }
+
+    struct DisplaySnapshot {
+        let device: MirrorCompatibility.Snapshot
+        let glucose: [MirrorGlucoseHistory.Entry]
+        let treatments: [MirrorTreatmentHistory.Entry]
+        let fetchedAt: Date
+    }
+
+    /// Development-only aggregate; not an authorization to activate mirror mode.
+    func fetchDisplaySnapshot() async throws -> DisplaySnapshot {
+        let status = try await read(.status)
+        let device = try await read(.deviceStatus)
+        let glucose = try await read(.entries)
+        let treatments = try await read(.treatments)
+        let now = Date()
+        return try DisplaySnapshot(
+            device: MirrorCompatibility.validate(statusData: status, deviceData: device,
+                approved: MirrorCompatibility.initialVersions, now: now),
+            glucose: MirrorGlucoseHistory.decode(glucose, now: now),
+            treatments: MirrorTreatmentHistory.decode(treatments, now: now),
+            fetchedAt: now
         )
     }
 }
