@@ -41,6 +41,13 @@ enum MirrorCompatibility {
             let CR: Double
             let current_target: Double
             let insulinReq: Double
+            let minDelta: Double?
+            let expectedDelta: Double?
+            let minGuardBG: Double?
+            let minPredBG: Double?
+            let threshold: Double?
+            let TDD: Double?
+            let sensitivityRatio: Double?
             let predBGs: Forecast?
 
             struct Forecast: Decodable {
@@ -100,6 +107,11 @@ enum MirrorCompatibility {
                decision.ISF, decision.CR, decision.current_target, decision.insulinReq].allSatisfy({ $0.isFinite }),
               decision.bg > 0, decision.ISF > 0, decision.CR > 0,
               decision.current_target > 0, decision.COB >= 0 else { throw Failure.invalidPayload }
+        let optionalValues = [decision.minDelta, decision.expectedDelta, decision.minGuardBG,
+                              decision.minPredBG, decision.threshold, decision.TDD, decision.sensitivityRatio]
+        guard optionalValues.compactMap({ $0 }).allSatisfy({ $0.isFinite }) else {
+            throw Failure.invalidPayload
+        }
         if let forecast = decision.predBGs {
             for curve in [forecast.IOB, forecast.ZT, forecast.COB, forecast.UAM].compactMap({ $0 }) {
                 guard !curve.isEmpty, curve.count <= 288,
