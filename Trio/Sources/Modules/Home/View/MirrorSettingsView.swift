@@ -21,6 +21,14 @@ struct MirrorSettingsView: View {
                     .autocorrectionDisabled()
                 Button("Verbindung und Datenformat prüfen") { test() }
                     .disabled(testing || server.isEmpty || token.isEmpty)
+                Button("Gespeicherte Verbindung löschen", role: .destructive) {
+                    do {
+                        try MirrorConnectionStore.remove()
+                        server = ""
+                        token = ""
+                        result = "Verbindung gelöscht."
+                    } catch { result = "Löschen fehlgeschlagen." }
+                }
                 if testing { ProgressView() }
                 if let result { Text(result).font(.footnote) }
             }
@@ -32,6 +40,14 @@ struct MirrorSettingsView: View {
             }
         }
         .navigationTitle("Nightscout Mirror")
+        .onAppear {
+            do {
+                if let connection = try MirrorConnectionStore.load() {
+                    server = connection.server.absoluteString
+                    token = connection.token
+                }
+            } catch { result = "Gespeicherte Verbindung nicht verfügbar." }
+        }
         .onDisappear {
             task?.cancel()
             task = nil
@@ -55,7 +71,8 @@ struct MirrorSettingsView: View {
                 let client = try MirrorReadClient(baseURL: url, token: candidate)
                 _ = try await client.fetchDisplaySnapshot()
                 try Task.checkCancellation()
-                result = "Verbindung und Datenprüfung erfolgreich. Mirror bleibt deaktiviert."
+                try MirrorConnectionStore.save(.init(server: url, token: candidate))
+                result = "Verbindung geprüft und gespeichert. Mirror bleibt deaktiviert."
             } catch {
                 guard !Task.isCancelled else { return }
                 result = "Verbindung oder Kompatibilitätsprüfung fehlgeschlagen."
