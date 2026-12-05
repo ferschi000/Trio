@@ -33,6 +33,7 @@ enum MirrorTreatmentHistory {
     }
     static func decode(_ data: Data, now: Date) throws -> [Entry] {
         let entries = try JSONDecoder().decode([Entry].self, from: data)
+        guard entries.count < 1000 else { throw Failure.invalidRecord }
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let standard = ISO8601DateFormatter()
@@ -46,6 +47,7 @@ enum MirrorTreatmentHistory {
             guard !entry._id.isEmpty, entry.enteredBy == "Trio",
                   entry.srvModified.isFinite, entry.srvModified > 0,
                   let date = fractional.date(from: entry.created_at) ?? standard.date(from: entry.created_at),
+                  date >= now.addingTimeInterval(-86_520),
                   date <= now.addingTimeInterval(60) else { throw Failure.invalidRecord }
             guard seen.insert(entry._id).inserted else { throw Failure.duplicateRecord }
             switch entry.eventType {
