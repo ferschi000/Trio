@@ -39,6 +39,7 @@ struct MainChartView: View {
     var state: Home.StateModel
 
     @Environment(\.colorScheme) var colorScheme
+    @Environment(AppState.self) private var appState: AppState?
 
     /// Date under the finger while inspecting, else nil. Owned by Home, which draws the
     /// readout in the meal slot; the chart only writes it.
@@ -369,7 +370,7 @@ extension MainChartView {
     @ViewBuilder private var nowOffscreenGradient: some View {
         let trailingEdge = scrollPosition.addingTimeInterval(visibleSeconds)
         let secondsBehindNow = Date.now.timeIntervalSince(trailingEdge)
-        let color: Color = (colorScheme == .dark ? Color.bgDarkerDarkBlue : Color.black.opacity(0.25))
+        let color = colorScheme == .dark ? (appState?.myTrioTheme.darkerBackground ?? .bgDarkerDarkBlue) : Color.black.opacity(0.25)
         if secondsBehindNow > 0 {
             let strength = min(1.0, secondsBehindNow / 1800)
             LinearGradient(
@@ -400,7 +401,7 @@ extension MainChartView {
 
                 // Vertical indicator through all three panes.
                 Rectangle()
-                    .fill(Color.tabBar)
+                    .fill(appState?.myTrioTheme.tabBar ?? .tabBar)
                     .frame(width: 2, height: stackHeight)
                     .position(x: x, y: stackHeight / 2)
 

@@ -14,7 +14,7 @@ Die Entwicklungsbasis ist `ferschi000/Trio` auf `myTrio-dev` bei `d5f08ab83f8fb5
 
 ## Bestandsaufnahme
 
-Der kumulative Vergleich von `v1.0.2` mit dem ursprünglichen `myTrio-dev` umfasst 15 Pfade in 21 Fork-Commits.
+Der kumulative Vergleich von `v1.0.2` mit dem ursprünglichen `myTrio-dev` umfasst 15 Pfade in 22 Fork-Commits.
 
 | Pfad oder Gruppe | Kategorie und Befund |
 | --- | --- |
@@ -33,7 +33,7 @@ Der kumulative Vergleich von `v1.0.2` mit dem ursprünglichen `myTrio-dev` umfas
 
 | Flag | Original Trio | myTrio |
 | --- | --- | --- |
-| `customTheme` | Upstream-Assets und Systemakzent | Bronze-Gradient für Ansichten mit `AppState`, Home-Tab-Bar und SwiftUI-Tint der Hauptansicht |
+| `customTheme` | Upstream-Assets und Systemakzent | Bronze-Gradient für Ansichten mit `AppState`, Home-Tab-Bar, Diagramm-Akzente und SwiftUI-Tint der Hauptansicht |
 | `extendedAlgorithmDetails` | Unveränderte Grundansicht mit berechneten Standard-Tags und letztem Teil der Begründung | Zusätzliche Tags Eventual BG, InsulinReq, IOB, Expected Delta, Min Delta und Threshold, längere Originalbegründung, Info-Buttons mit Parametertiteln |
 
 Es gibt keine zweite Navigation und keinen zweiten Loop. `Home.StateModel` bleibt an `OrefDetermination`, CoreData und die ursprünglichen Dienste gebunden. Die Erweiterung liest für zusätzliche Labels ausschließlich vorhandene Werte. `AppState.setMyTrioMode` importiert weder CoreData noch Gerätedienste und löst keine Auflösung im Swinject-Container aus. `TrioApp` behält seinen vorhandenen AppDelegate, seine Store-Initialisierung, seine Assemblies und den Service-Startpfad.
@@ -44,6 +44,7 @@ Es gibt keine zweite Navigation und keinen zweiten Loop. `Home.StateModel` bleib
 | `Trio/Sources/Application/TrioApp.swift` | Zwei Tint-Anbindungen an die vorhandenen Hauptansichten für regulären Start und Onboarding-Abschluss. |
 | `Trio/Sources/Modules/Settings/View/SettingsRootView.swift` | Picker in der existierenden Liste. |
 | `Trio/Sources/Modules/Home/View/HomeRootView.swift` | Bestehende Tab-Bar liest die aktuelle Palette. |
+| `Trio/Sources/Modules/Home/View/Chart/MainChartView.swift` | Zwei dekorative Farben der Auswahl- und Scrollanzeige. |
 | `Trio/Sources/Modules/Home/View/Header/LoopStatusView.swift` | Vorhandene Ergebnisdarstellung wählt zwischen Original- und erweiterter Anzeige. |
 | `Trio/Sources/Views/TagCloudView.swift` | Optionale Komponente für Info-Buttons innerhalb der bestehenden Chips. |
 | `Trio.xcodeproj/project.pbxproj` | Drei neue Dateien im Sources-Build-Schritt der iPhone-App. Projekt- und Target-Einstellungen bleiben unverändert. |
@@ -81,6 +82,6 @@ python3 scripts/mytrio/check-integrity.py
 bash scripts/mytrio/test-mode.sh
 ```
 
-Der Modustest verwendet einen isolierten Defaults-Domain, prüft beide Flag-Sätze, mehrfaches Wechseln, erneutes Lesen, fehlerhafte gespeicherte Werte und die Unverändertheit anderer Einträge. Zusätzlich läuft der Vergleich gegen Git-Objekte und Projektzuordnungen. Auf macOS bleiben Xcode-Typecheck und Simulator-Build, Wechsel bei offener Ansicht, Kaltstart mit beiden Einstellungen, bestehende Datenbank nach Update, die vorhandenen Algorithmus-, Bolus- und Alert-Tests, identische Entscheidungen mit denselben synthetischen Eingaben und das Ausbleiben zusätzlicher Service-Initialisierungen und Loop-Aufrufe zu prüfen. Ausschließlich Simulatoren und isolierte Testdaten verwenden, keine tatsächliche Pumpe verbinden.
+Der Modustest verwendet einen isolierten Defaults-Domain, prüft beide Flag-Sätze, mehrfaches Wechseln, erneutes Lesen, fehlerhafte gespeicherte Werte und die Unverändertheit anderer Einträge. Unter Linux mit Swift 6.2.3 bestanden der Modustest, die Swift-Syntaxprüfung der geänderten Dateien und die statische Xcode-Projektprüfung. Die Projektdatei war nach Entfernung der drei neuen App-Quellzuordnungen strukturell identisch. Der Integritätsprüfer akzeptierte den Architekturbranch und lehnte eine gezielte Änderung an `APSManager.swift` in einem synthetischen Test-Commit ab. Workflow-Lint und der Vorbereitungslauf für den aktuellen Tag bestanden. Der Vorbereitungslauf erkannte, dass der Tag bereits enthalten ist. Ein neuer offizieller Release war beim Test nicht vorhanden. Auf macOS bleiben Xcode-Typecheck und Simulator-Build, Wechsel bei offener Ansicht, Kaltstart mit beiden Einstellungen, bestehende Datenbank nach Update, die vorhandenen Algorithmus-, Bolus- und Alert-Tests, identische Entscheidungen mit denselben synthetischen Eingaben und das Ausbleiben zusätzlicher Service-Initialisierungen und Loop-Aufrufe zu prüfen. Ausschließlich Simulatoren und isolierte Testdaten verwenden, keine tatsächliche Pumpe verbinden.
 
 Das Theme ist absichtlich auf zentrale SwiftUI-Darstellungspunkte begrenzt. Explizite Asset-Farben in einzelnen Unterseiten, UIKit und den Extensions bleiben bei den Upstream-Farben. Watch-App, Widgets und Live Activities erhalten keinen eigenen Modusschlüssel und verwenden ihren bisherigen Upstream-Stand. Der globale SwiftUI-Tint kann auch Bedienelemente in modalen Ansichten färben, weshalb ein visueller Vergleich einschließlich Warnansichten vor einem Testrelease nötig ist. Die Warnlogik und semantischen Alarmfarben haben keine Modusabfrage. Ein kompilierter, installierter und signierter Simulator- oder Gerätebuild liegt aus diesem Durchlauf noch nicht vor.

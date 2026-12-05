@@ -47,7 +47,7 @@
     "MYTRIO_ARCHITECTURE.md": {
       "entries": [
         null,
-        "100644 163e110c09236628e050e94e2fb843a7695b713e"
+        "100644 1a0a2b38c485d5f66aa7b6fa76bb2fbee2d3a258"
       ],
       "purpose": "Upstream review, non-release tests, or documentation"
     },
@@ -141,6 +141,13 @@
         "100644 8526d40e1c03460859957535379073d027526890"
       ],
       "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
+      "entries": [
+        "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
+        "100644 e2baf38443fca16b74c379e3efa3122f5b3b8904"
+      ],
+      "purpose": "Only the scroll gradient and selection indicator read presentation colors"
     },
     "Trio/Sources/Modules/Home/View/Header/LoopStatusView.swift": {
       "entries": [
