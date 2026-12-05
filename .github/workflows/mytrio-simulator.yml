@@ -62,13 +62,15 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import os
+          import re
           from pathlib import Path
 
           path = Path(os.environ["RUNNER_TEMP"]) / "mytrio-artifacts" / "build.log"
           if path.exists():
               lines = path.read_text(errors="replace").splitlines()
-              errors = [line.strip() for line in lines if "error:" in line or "failed" in line.lower()]
-              for line in (errors or lines[-15:])[-20:]:
+              pattern = re.compile(r"(?:^|:\s)(?:fatal )?error:|^Undefined symbols|^ld:|^xcodebuild: error")
+              errors = list(dict.fromkeys(line.strip() for line in lines if pattern.search(line.strip())))
+              for line in (errors or lines[-12:])[:8]:
                   print("::error::" + line[:1000].replace("%", "%25"))
           PYTHON
 
