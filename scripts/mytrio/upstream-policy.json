@@ -124,21 +124,21 @@
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 c257821b7ae85232c2c58580d7f407276f1c5b3b"
+        "100644 8997f5240f03665560d25ee35a4686b4c64df28c"
       ],
       "purpose": "Displays the inline baseline and form-based hypothetical forecast in eligible test builds."
     },
     "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
       "entries": [
         null,
-        "100644 157496547523166f969fd224d282e642c88b94ec"
+        "100644 6dfae47bf664697db70384055c7206e14281bcd0"
       ],
       "purpose": "Validates display scenario meal times, insulin models, and recent duplicate inputs."
     },
     "Trio/MyTrio/Prediction/TrioPredictionSnapshotReader.swift": {
       "entries": [
         null,
-        "100644 3f5394e81917cf7d80b28b832e36fe8f08782c17"
+        "100644 f4f284a5cd9cddfe63693c6a2e7c0b9f03f529dd"
       ],
       "purpose": "Reads existing stored inputs into immutable snapshots without any therapy service or store writes."
     },

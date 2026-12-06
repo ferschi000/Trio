@@ -39,6 +39,7 @@ struct PredictionSnapshot: Codable, Equatable, Sendable {
 
     enum Problem: String, Error {
         case incompleteHistory, invalidGlucose, staleGlucose, invalidDose, invalidMeal, invalidSchedule, invalidScenario
+        case duplicateDose, overlappingBasal
     }
 
     static let step: TimeInterval = 300
@@ -64,7 +65,8 @@ struct PredictionSnapshot: Codable, Equatable, Sendable {
                   $0.date <= $0.availableAt && $0.availableAt <= reference }),
               zip(glucose, glucose.dropFirst()).allSatisfy({ $0.0.date < $0.1.date })
         else { throw Problem.invalidGlucose }
-        guard doses.count <= 1500, Set(doses.map(\.id)).count == doses.count,
+        guard Set(doses.map(\.id)).count == doses.count else { throw Problem.duplicateDose }
+        guard doses.count <= 1500,
               doses.allSatisfy({ dose in
                   !dose.id.isEmpty && dose.start >= historyStarts && dose.start <= dose.end &&
                       dose.end <= dose.availableAt && dose.availableAt <= reference &&
@@ -73,7 +75,7 @@ struct PredictionSnapshot: Codable, Equatable, Sendable {
                       (dose.kind != .suspension || dose.deliveredUnits == 0)
               }) else { throw Problem.invalidDose }
         let basal = doses.filter { $0.kind != .bolus }.sorted { $0.start < $1.start }
-        guard zip(basal, basal.dropFirst()).allSatisfy({ $0.0.end <= $0.1.start }) else { throw Problem.invalidDose }
+        guard zip(basal, basal.dropFirst()).allSatisfy({ $0.0.end <= $0.1.start }) else { throw Problem.overlappingBasal }
         guard meals.count <= 400, Set(meals.map(\.id)).count == meals.count,
               meals.allSatisfy({ !$0.id.isEmpty && $0.date >= historyStarts && $0.date <= $0.availableAt &&
                   $0.availableAt <= reference && (0.01...300).contains($0.grams) &&

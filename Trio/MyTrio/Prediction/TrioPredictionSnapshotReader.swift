@@ -8,7 +8,13 @@ enum TrioPredictionSnapshotReader {
     enum Unavailable: String, LocalizedError {
         case profiles = "Die gespeicherten Basal-, ISF- oder Kohlenhydratprofile fehlen oder sind ungültig."
         case pumpStatus = "Trio hat keinen aktuellen gespeicherten Pumpenstatus."
-        case insulinHistory = "Die gespeicherte Insulinhistorie enthält offene, überlappende oder unvollständige Abgaben."
+        case pendingBasal = "Eine Basalabgabe ist noch nicht abgeschlossen oder bestätigt."
+        case pendingBolus = "Ein Bolus ist noch nicht abgeschlossen oder bestätigt."
+        case incompletePumpEvent = "Bei einem gespeicherten Pumpenereignis fehlen Zeit, Kennung oder Typ."
+        case pumpSuspension = "Die Prognose kann eine Pumpenunterbrechung in der Historie noch nicht auswerten."
+        case incompleteBasal = "Bei einer temporären Basalrate fehlen der Eintrag oder gültige Zeitgrenzen."
+        case missingBasalDelivery = "Für eine abgeschlossene temporäre Basalrate fehlt die bestätigte Insulinmenge."
+        case incompleteBolus = "Bei einem gespeicherten Bolus fehlen Abgabemenge oder gültiger Zeitpunkt."
         case insulinModel = "Für mindestens eine Abgabe fehlt ein unterstütztes Loop-Insulinmodell."
         case overrides = "Ein aktiver oder kürzlich verwendeter Profil-Override liegt außerhalb des Anzeigemodells."
         case meals = "Mindestens ein Kohlenhydrateintrag ist unvollständig oder ungültig."
@@ -89,25 +95,30 @@ enum TrioPredictionSnapshotReader {
         // A suspension intersecting this window needs reconciled delivery intervals. Until
         // those can be established this source fails closed for both complete and open suspensions.
         for event in try context.fetch(request) {
-            guard !event.isMutable, let timestamp = event.timestamp, timestamp <= reference,
+            guard let timestamp = event.timestamp, timestamp <= reference,
                   let id = event.id, let type = event.type.flatMap(Event.init(rawValue:)) else {
-                throw Unavailable.insulinHistory
+                throw Unavailable.incompletePumpEvent
+            }
+            if type == .pumpSuspend || type == .pumpResume { throw Unavailable.pumpSuspension }
+            if event.isMutable {
+                throw type == .tempBasal ? Unavailable.pendingBasal : Unavailable.pendingBolus
             }
             switch type {
             case .pumpSuspend, .pumpResume:
-                throw Unavailable.insulinHistory
+                throw Unavailable.pumpSuspension
             case .tempBasal:
-                guard let basal = event.tempBasal else { throw Unavailable.insulinHistory }
+                guard let basal = event.tempBasal else { throw Unavailable.incompleteBasal }
                 if basal.isScheduledBasal { continue } // Loop predicts deviations from scheduled basal.
                 guard let from = basal.startDate, let to = basal.endDate,
-                      start <= from, from <= to, to <= reference else { throw Unavailable.insulinHistory }
+                      start <= from, from <= to else { throw Unavailable.incompleteBasal }
+                guard to <= reference else { throw Unavailable.pendingBasal }
                 if from == to { continue } // Zero-length cancellation marker.
-                guard let delivered = basal.deliveredUnits?.doubleValue else { throw Unavailable.insulinHistory }
+                guard let delivered = basal.deliveredUnits?.doubleValue else { throw Unavailable.missingBasalDelivery }
                 doses.append(.init(id: id, kind: .temporaryBasal, start: from, end: to, availableAt: reference,
                                    deliveredUnits: delivered, model: try model(for: event)))
             default:
                 guard let delivered = event.bolus?.amount?.doubleValue, timestamp >= start else {
-                    throw Unavailable.insulinHistory
+                    throw Unavailable.incompleteBolus
                 }
                 if delivered == 0 { continue }
                 doses.append(.init(id: id, kind: .bolus, start: timestamp, end: timestamp, availableAt: reference,
@@ -120,7 +131,7 @@ enum TrioPredictionSnapshotReader {
         lastTransition.sortDescriptors = [NSSortDescriptor(key: "timestamp", ascending: false)]
         lastTransition.fetchLimit = 1
         guard try context.fetch(lastTransition).first?.type != Event.pumpSuspend.rawValue else {
-            throw Unavailable.insulinHistory
+            throw Unavailable.pumpSuspension
         }
         return doses
     }

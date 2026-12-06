@@ -134,7 +134,9 @@ extension PredictionDistribution {
         switch error as? PredictionSnapshot.Problem {
         case .staleGlucose: return "Der letzte gespeicherte CGM-Wert ist älter als zehn Minuten."
         case .invalidGlucose: return "Die gespeicherten Glukosewerte reichen für eine gültige Prognose nicht aus."
-        case .invalidDose: return TrioPredictionSnapshotReader.Unavailable.insulinHistory.rawValue
+        case .invalidDose: return "Die gespeicherten Insulinabgaben liegen außerhalb der Grenzen des Prognosemodells."
+        case .duplicateDose: return "In der Pumpenhistorie kommt eine Abgabekennung mehrfach vor."
+        case .overlappingBasal: return "Zwei gespeicherte Basalabgaben überschneiden sich zeitlich."
         case .invalidMeal: return TrioPredictionSnapshotReader.Unavailable.meals.rawValue
         case .invalidSchedule: return TrioPredictionSnapshotReader.Unavailable.profiles.rawValue
         default: return "Die Prognose ist mit den vorliegenden Daten derzeit nicht verfügbar."
