@@ -201,9 +201,9 @@
     "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
       "entries": [
         "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
-        "100644 998c2511d6a02c3bfafc7dc9b1fb49797da80613"
+        "100644 7770bc8a5ecec7945855217533db5cde6bb858bc"
       ],
-      "purpose": "Enables the read-only experimental chart series automatically in myTrio mode on eligible test builds."
+      "purpose": "Switches the display-only forecast in myTrio test builds and isolates the chart transition with a consistent viewport."
     },
     "Trio/Sources/Modules/Home/View/Header/LoopStatusView.swift": {
       "entries": [

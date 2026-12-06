@@ -60,10 +60,14 @@ struct MainChartView: View {
     /// Rendered slice of the domain. The canvas covers only this window (visible
     /// ± `Config.renderWindowPadFactor` viewports), bounding canvas width and
     /// per-layout cost no matter how long the data domain grows.
-    @State private var renderWindowStart = Date.now
-        .addingTimeInterval(-MainChartHelper.Config.defaultVisibleSeconds * 2.5)
-    @State private var renderWindowEnd = Date.now
-        .addingTimeInterval(MainChartHelper.Config.defaultVisibleSeconds * 1.5)
+    @State private var renderWindow: ClosedRange<Date> = {
+        let now = Date.now
+        let span = MainChartHelper.Config.defaultVisibleSeconds
+        return now.addingTimeInterval(-span * 2.5) ... now.addingTimeInterval(span * 1.5)
+    }()
+
+    private var renderWindowStart: Date { renderWindow.lowerBound }
+    private var renderWindowEnd: Date { renderWindow.upperBound }
 
     /// Horizontal stretch applied while a pinch is live. The zoom itself is
     /// committed once, on release; between touch-down and release the canvas
@@ -346,8 +350,9 @@ extension MainChartView {
         let domainEnd = max(chartEnd, domainStart.addingTimeInterval(1))
         // Trailing overscan can push the visible window past the domain; the
         // window itself never exceeds the domain, so compare clamped edges.
-        let visibleStart = max(scrollPosition, domainStart)
-        let visibleEnd = min(scrollPosition.addingTimeInterval(visibleSeconds), domainEnd)
+        let leadingEdge = clampedLeadingEdge(scrollPosition)
+        let visibleStart = min(max(leadingEdge, domainStart), domainEnd.addingTimeInterval(-1))
+        let visibleEnd = min(visibleStart.addingTimeInterval(visibleSeconds), domainEnd)
 
         let nearLeft = visibleStart.timeIntervalSince(renderWindowStart) < margin
             && renderWindowStart > domainStart
@@ -359,8 +364,7 @@ extension MainChartView {
         let newStart = max(visibleStart.addingTimeInterval(-pad), domainStart)
         let newEnd = min(visibleEnd.addingTimeInterval(pad), domainEnd)
         guard newStart != renderWindowStart || newEnd != renderWindowEnd else { return }
-        renderWindowStart = newStart
-        renderWindowEnd = newEnd
+        renderWindow = newStart ... newEnd
     }
 
     /// Glucose y-domain padded above and below so values at the data extremes (and the carb
@@ -1038,7 +1042,7 @@ extension MainChartCanvas {
                 ForEach(experimentalForecast.filter { (windowStart ... windowEnd).contains($0.date) }, id: \.date) { point in
                     LineMark(
                         x: .value("Time", point.date),
-                        y: .value("Glucose", units == .mmolL ? point.mgdL / 18.01559 : point.mgdL),
+                        y: .value("Glucose", Decimal(units == .mmolL ? point.mgdL / 18.01559 : point.mgdL)),
                         series: .value("Forecast", "myTrio")
                     )
                     .foregroundStyle(Color("MyTrioAccentColor"))
@@ -1079,6 +1083,9 @@ extension MainChartCanvas {
             "zt": Color.zt,
             "cob": Color.orange
         ])
+        // Changing modes replaces all forecast series at once. Give the
+        // glucose plot a fresh identity while keeping the surrounding pan state.
+        .id(usesExperimentalForecast)
     }
 }
 
