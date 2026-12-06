@@ -61,7 +61,7 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 dd5d3bf496dbb81d967d60969ddb5d9baa1e2564"
+        "100644 bcfe72ee987586687e6928010ed8a8b0fd3d4a8a"
       ],
       "purpose": "Documents the inline bolus preview, its model and data limitations."
     },
@@ -124,7 +124,7 @@
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 6b4c50b501bdf92d52171dc52b9f0c97a3daa73e"
+        "100644 c257821b7ae85232c2c58580d7f407276f1c5b3b"
       ],
       "purpose": "Displays the inline baseline and form-based hypothetical forecast in eligible test builds."
     },

@@ -10,6 +10,9 @@ enum PredictionDistribution {
 #if DEBUG && targetEnvironment(simulator)
         true
 #else
+        // Use the same TestFlight signal as Trio's beta expiration display.
+        // StoreKit may be unable to return a verified app transaction for a beta install.
+        if BuildDetails.shared.isTestFlightBuild() { return true }
         guard let verification = try? await AppTransaction.shared,
               case let .verified(transaction) = verification else { return false }
         return transaction.environment == .sandbox
