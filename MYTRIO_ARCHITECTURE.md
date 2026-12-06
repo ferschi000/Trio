@@ -29,7 +29,7 @@ Der kumulative Vergleich von `v1.0.2` mit dem ursprünglichen `myTrio-dev` umfas
 
 ## Modus und Integrationspunkte
 
-`AppState` ist der vorhandene SwiftUI-Zustand. `MyTrioModeStore` liest und schreibt nur `myTrio.presentationMode` in den Standard-Defaults der installierten App. Bei fehlendem, beschädigtem oder unbekanntem Eintrag wird `original` gewählt. `App-Verhalten` steht in den normalen Einstellungen. Der Picker schreibt im bestehenden Zustand, ohne View-Identitäten auszutauschen oder den UIKit-Appearance-Proxy bei jedem Wechsel zu verändern.
+`AppState` ist der vorhandene SwiftUI-Zustand. `MyTrioModeStore` liest und schreibt nur `myTrio.presentationMode` in den Standard-Defaults der installierten App. Bei fehlendem, beschädigtem oder unbekanntem Eintrag wird `original` gewählt. `App-Verhalten` steht in den normalen Einstellungen. Ein direkter Umschalter oben rechts auf der Startseite zeigt den aktiven Modus. Er und der Picker schreiben im selben bestehenden Zustand, ohne View-Identitäten auszutauschen oder den UIKit-Appearance-Proxy bei jedem Wechsel zu verändern.
 
 | Flag | Original Trio | myTrio |
 | --- | --- | --- |

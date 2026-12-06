@@ -54,9 +54,9 @@
     "MYTRIO_ARCHITECTURE.md": {
       "entries": [
         null,
-        "100644 1a0a2b38c485d5f66aa7b6fa76bb2fbee2d3a258"
+        "100644 58b19cd439eb9df29b15f9b2a15d6c2a2a79b3d1"
       ],
-      "purpose": "Upstream review, non-release tests, or documentation"
+      "purpose": "Documents the direct Home mode switch and shared presentation preference."
     },
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
@@ -211,6 +211,13 @@
         "100644 93fa539fc00a9aa6b667c35d4b7f2db1b4b14542"
       ],
       "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Modules/Home/View/HomeRootView+Header.swift": {
+      "entries": [
+        "100644 f9b3eeeeb92c7e1be5123929efa6625c0e6a6c6c",
+        "100644 a839f4f37d87969cac6b6f6eb064e23bb93656d9"
+      ],
+      "purpose": "Adds a compact shortcut to the existing persistent presentation mode, above the Home loop status."
     },
     "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
       "entries": [

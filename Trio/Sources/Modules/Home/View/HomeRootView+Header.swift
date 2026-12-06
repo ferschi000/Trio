@@ -144,8 +144,31 @@ extension Home.RootView {
         }
     }
 
+    var homeModeButton: some View {
+        let isMyTrio = appState.myTrioMode == .myTrio
+        return Button {
+            appState.setMyTrioMode(isMyTrio ? .original : .myTrio)
+        } label: {
+            Label(isMyTrio ? "myTrio" : "Trio", systemImage: "arrow.left.arrow.right")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(.regularMaterial, in: Capsule())
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("App-Verhalten"))
+        .accessibilityValue(Text(isMyTrio ? "myTrio" : "Original Trio"))
+        .accessibilityHint(Text(isMyTrio ? "Wechselt zu Original Trio" : "Wechselt zu myTrio"))
+    }
+
     @ViewBuilder func rightHeaderPanel() -> some View {
-        VStack(alignment: .center, spacing: 20) {
+        VStack(alignment: .center, spacing: 8) {
+            homeModeButton
+
             /// Loop view at bottomLeading
             LoopView(
                 dosingMode: state.dosingMode,
