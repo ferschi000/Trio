@@ -10,7 +10,7 @@ struct PredictionSnapshot: Codable, Equatable, Sendable {
 
     struct Dose: Codable, Equatable, Sendable {
         enum Kind: String, Codable, Sendable { case bolus, basal, temporaryBasal, suspension }
-        enum Model: String, Codable, Sendable { case humalog, fiasp }
+        enum Model: String, Codable, Sendable { case humalog, novolog, apidra, fiasp, lyumjev }
         let id: String
         let kind: Kind
         let start: Date
@@ -62,8 +62,7 @@ struct PredictionSnapshot: Codable, Equatable, Sendable {
         guard glucose.count <= 400, glucose.filter({ latest.date.timeIntervalSince($0.date) <= 900 }).count >= 3,
               glucose.allSatisfy({ (20...600).contains($0.mgdL) && $0.date >= historyStarts &&
                   $0.date <= $0.availableAt && $0.availableAt <= reference }),
-              zip(glucose, glucose.dropFirst()).allSatisfy({ $0.0.date < $0.1.date }),
-              latest.date.timeIntervalSince1970.truncatingRemainder(dividingBy: Self.step) == 0
+              zip(glucose, glucose.dropFirst()).allSatisfy({ $0.0.date < $0.1.date })
         else { throw Problem.invalidGlucose }
         guard doses.count <= 1500, Set(doses.map(\.id)).count == doses.count,
               doses.allSatisfy({ dose in
@@ -116,6 +115,20 @@ struct PredictionScenario: Equatable, Sendable {
         }) {
             throw PredictionSnapshot.Problem.invalidScenario
         }
+    }
+    // A proposed immediate input may already have reached the store since the sheet opened.
+    func checkRecentMatchingEntries(in snapshot: PredictionSnapshot) throws {
+        let mealDate = snapshot.reference.addingTimeInterval(Double(mealDelayMinutes) * 60)
+        let insulinDate = snapshot.reference.addingTimeInterval(Double(insulinDelayMinutes) * 60)
+        let recent: TimeInterval = 15 * 60
+        let duplicateMeal = grams > 0 && snapshot.meals.contains {
+            abs($0.date.timeIntervalSince(mealDate)) <= recent && abs($0.grams - grams) < 0.1
+        }
+        let duplicateDose = units > 0 && snapshot.doses.contains {
+            $0.kind == .bolus && abs($0.start.timeIntervalSince(insulinDate)) <= recent &&
+                abs($0.deliveredUnits - units) < 0.05
+        }
+        guard !duplicateMeal, !duplicateDose else { throw PredictionSnapshot.Problem.invalidScenario }
     }
 
 }

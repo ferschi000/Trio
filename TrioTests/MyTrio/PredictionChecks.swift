@@ -45,6 +45,26 @@ struct PredictionChecks {
             fatalError("Expected duplicate meal rejection")
         } catch PredictionSnapshot.Problem.invalidScenario {}
 
+        let offGrid = revise(glucose: stable.glucose.map {
+            .init(date: $0.date.addingTimeInterval(-43), availableAt: $0.availableAt, mgdL: $0.mgdL)
+        })
+        try offGrid.validate()
+        let recent = stable.reference.addingTimeInterval(-600)
+        let recentInputs = revise(doses: [
+            .init(id: "recent-dose", kind: .bolus, start: recent, end: recent,
+                  availableAt: recent, deliveredUnits: 1.5, model: .fiasp)
+        ], meals: [
+            .init(id: "recent-meal", date: recent, availableAt: recent, grams: 20, absorptionMinutes: 180)
+        ])
+        for scenario in [PredictionScenario(grams: 20), PredictionScenario(units: 1.5)] {
+            do {
+                try scenario.checkRecentMatchingEntries(in: recentInputs)
+                fatalError("Expected duplicate recently saved entry rejection")
+            } catch PredictionSnapshot.Problem.invalidScenario {}
+        }
+        try PredictionScenario(grams: 20, units: 1.5, mealDelayMinutes: 30, insulinDelayMinutes: 30)
+            .checkRecentMatchingEntries(in: recentInputs)
+
         let observedAt = stable.reference.addingTimeInterval(900)
         let observations = [ExperimentalPrediction.Point(date: observedAt, mgdL: 60)]
         let scores = try PredictionEvaluation.score([
@@ -62,6 +82,6 @@ struct PredictionChecks {
         precondition(model?.fallingMAE == 20 && model?.risingMAE == nil)
         precondition(scores.first { $0.series == "Trio UAM" && $0.minutes == 15 }?.mae == 30)
         precondition(scores.first { $0.series == "myTrio" && $0.minutes == 60 }?.mae == nil)
-        print("PASS: 12 synthetic inputs, freshness, delivery and carb availability, finite hypothetical inputs, offline metrics")
+        print("PASS: 12 synthetic inputs, freshness, delivery and carb availability, off-grid CGM, recent and exact duplicate inputs, offline metrics")
     }
 }

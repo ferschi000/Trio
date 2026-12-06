@@ -61,16 +61,16 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 2bfc894a090a830f74a681fbbe1272fcf9b5e713"
+        "100644 d1a14282a038b123e242b76aee5bbd69c608fbfe"
       ],
-      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+      "purpose": "Documents the read-only TestFlight data path, assumptions and validation gaps."
     },
     "Trio.xcodeproj/project.pbxproj": {
       "entries": [
         "100644 e6f6b54ed6f85297479fd912c7a72e4536d1724e",
-        "100644 4c4f6fc220a8b8f9a7db3b35672d0cd3fd3fcd3b"
+        "100644 13982f8e0ff8a2f49cd0cde753df7247b9d027f5"
       ],
-      "purpose": "iOS app and test source membership only"
+      "purpose": "Adds only the source membership of the myTrio read-only prediction snapshot adapter to the existing project exceptions."
     },
     "Trio/MyTrio/MyTrioAlgorithmDetails.swift": {
       "entries": [
@@ -103,9 +103,9 @@
     "Trio/MyTrio/Prediction/LoopPredictionEngine.swift": {
       "entries": [
         null,
-        "100644 301e366c3b0022e37aefccfcb61b40e16b5d7711"
+        "100644 d5eddde183eca7e0e0b88b1a3f48d5e61fd372b4"
       ],
-      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+      "purpose": "Maps supported read-only display inputs to existing LoopKit insulin models."
     },
     "Trio/MyTrio/Prediction/PredictionEvaluation.swift": {
       "entries": [
@@ -124,16 +124,23 @@
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 2b6f0fe81fb1aba73859c1f86370cdbaee248e5a"
+        "100644 d0556489ff12f573f0de9a9b483154b8f6b5e214"
       ],
-      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+      "purpose": "Displays the experimental curve from stored Trio data in the isolated TestFlight sheet."
     },
     "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
       "entries": [
         null,
-        "100644 710e672f2c5e38f202404845df020329a3cecc6c"
+        "100644 52c1aff3673314a450b0c361546b93ec12377d05"
       ],
-      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+      "purpose": "Accepts unaligned CGM timestamps and validates hypothetical inputs against recently stored events."
+    },
+    "Trio/MyTrio/Prediction/TrioPredictionSnapshotReader.swift": {
+      "entries": [
+        null,
+        "100644 77851a991b07f33f39bda430eab46cddfe53225f"
+      ],
+      "purpose": "Reads existing stored inputs into immutable snapshots without any therapy service or store writes."
     },
     "Trio/Resources/Assets.xcassets/MyTrioAccentColor.colorset/Contents.json": {
       "entries": [
@@ -250,9 +257,9 @@
     "TrioTests/MyTrio/PredictionChecks.swift": {
       "entries": [
         null,
-        "100644 8fa367b9fe0bc92d1eb4bd1d3ad0ada173b5fbab"
+        "100644 bd42ddc1f5a157e499dc4792e74e26bff1207989"
       ],
-      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+      "purpose": "Checks off-grid CGM timestamps and recent hypothetical duplicates in isolated fixtures."
     },
     "fastlane/Fastfile": {
       "entries": [

@@ -998,6 +998,7 @@
 		AD1300000000000000000004 /* PredictionEvaluation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000003 /* PredictionEvaluation.swift */; };
 		AD1300000000000000000006 /* PredictionFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000005 /* PredictionFixtures.swift */; };
 		AD1300000000000000000008 /* PredictionLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000007 /* PredictionLabView.swift */; };
+		AD130000000000000000000E /* TrioPredictionSnapshotReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD130000000000000000000D /* TrioPredictionSnapshotReader.swift */; };
 		AD130000000000000000000A /* PredictionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000009 /* PredictionSnapshot.swift */; };
 		AD130000000000000000000C /* LoopPredictionSimulatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD130000000000000000000B /* LoopPredictionSimulatorTests.swift */; };
 /* End PBXBuildFile section */
@@ -2090,6 +2091,7 @@
 		AD1300000000000000000003 /* PredictionEvaluation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionEvaluation.swift"; sourceTree = SOURCE_ROOT; };
 		AD1300000000000000000005 /* PredictionFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionFixtures.swift"; sourceTree = SOURCE_ROOT; };
 		AD1300000000000000000007 /* PredictionLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionLabView.swift"; sourceTree = SOURCE_ROOT; };
+		AD130000000000000000000D /* TrioPredictionSnapshotReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/TrioPredictionSnapshotReader.swift"; sourceTree = SOURCE_ROOT; };
 		AD1300000000000000000009 /* PredictionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionSnapshot.swift"; sourceTree = SOURCE_ROOT; };
 		AD130000000000000000000B /* LoopPredictionSimulatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioTests/MyTrio/LoopPredictionSimulatorTests.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -4828,6 +4830,7 @@
 		AD1200000000000000000001 /* MyTrio */ = {
 			isa = PBXGroup;
 			children = (
+				AD130000000000000000000D /* TrioPredictionSnapshotReader.swift */,
 				AD1300000000000000000009 /* PredictionSnapshot.swift */,
 				AD1300000000000000000007 /* PredictionLabView.swift */,
 				AD1300000000000000000005 /* PredictionFixtures.swift */,
@@ -5245,6 +5248,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD130000000000000000000E /* TrioPredictionSnapshotReader.swift in Sources */,
 				AD130000000000000000000A /* PredictionSnapshot.swift in Sources */,
 				AD1300000000000000000008 /* PredictionLabView.swift in Sources */,
 				AD1300000000000000000006 /* PredictionFixtures.swift in Sources */,

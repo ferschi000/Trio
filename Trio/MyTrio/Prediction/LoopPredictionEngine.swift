@@ -40,9 +40,17 @@ enum LoopPredictionEngine {
             case .temporaryBasal: type = .tempBasal
             case .suspension: type = .suspend
             }
+            let insulinType: InsulinType
+            switch dose.model {
+            case .humalog: insulinType = .humalog
+            case .novolog: insulinType = .novolog
+            case .apidra: insulinType = .apidra
+            case .fiasp: insulinType = .fiasp
+            case .lyumjev: insulinType = .lyumjev
+            }
             return DoseEntry(type: type, startDate: dose.start, endDate: dose.end, value: dose.deliveredUnits,
                              unit: .units, deliveredUnits: dose.deliveredUnits, syncIdentifier: dose.id,
-                             insulinType: dose.model == .humalog ? .humalog : .fiasp)
+                             insulinType: insulinType)
         }
         var carbs = snapshot.meals.map {
             StoredCarbEntry(startDate: $0.date, quantity: HKQuantity(unit: .gram(), doubleValue: $0.grams),
