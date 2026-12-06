@@ -22,7 +22,7 @@ struct PredictionLabButton: View {
             presented = false
             distributionAllowed = false
             guard appState?.myTrioMode.features.experimentalPrediction == true else { return }
-            let allowed = await isAllowedDistribution()
+            let allowed = await PredictionDistribution.isAllowed()
             guard !Task.isCancelled else { return }
             distributionAllowed = allowed
         }
@@ -41,7 +41,10 @@ struct PredictionLabButton: View {
         }
     }
 
-    private func isAllowedDistribution() async -> Bool {
+}
+
+enum PredictionDistribution {
+    static func isAllowed() async -> Bool {
 #if DEBUG && targetEnvironment(simulator)
         true
 #else
@@ -105,10 +108,12 @@ private struct PredictionLabView: View {
         Form {
             Section {
                 Label("Experimentelle Anzeige", systemImage: "flask")
+#if targetEnvironment(simulator)
                 Picker("Datenquelle", selection: $source) {
                     Text(Source.trio.rawValue).tag(Source.trio)
                     Text(Source.synthetic.rawValue).tag(Source.synthetic)
                 }
+#endif
                 if source == .synthetic {
                     Picker("Testfall", selection: $fixture) {
                         ForEach(PredictionFixture.allCases) { Text($0.rawValue).tag($0) }
@@ -227,7 +232,7 @@ private struct PredictionLabView: View {
                 } catch {
                     try Task.checkCancellation()
                     result = nil
-                    failure = Self.failureMessage(error)
+                    failure = PredictionDistribution.failureMessage(error)
                 }
                 loading = false
                 guard input.source == .trio else { return }
@@ -267,7 +272,10 @@ private struct PredictionLabView: View {
         return try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
     }
 
-    private static func failureMessage(_ error: Error) -> String {
+}
+
+extension PredictionDistribution {
+    static func failureMessage(_ error: Error) -> String {
         if let sourceError = error as? TrioPredictionSnapshotReader.Unavailable { return sourceError.rawValue }
         switch error as? PredictionSnapshot.Problem {
         case .staleGlucose: return "Der letzte gespeicherte CGM-Wert ist älter als zehn Minuten."

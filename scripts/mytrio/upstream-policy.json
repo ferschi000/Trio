@@ -61,9 +61,9 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 d1a14282a038b123e242b76aee5bbd69c608fbfe"
+        "100644 b141816b73e93b75bc80c8cff26acce2f5434f40"
       ],
-      "purpose": "Documents the read-only TestFlight data path, assumptions and validation gaps."
+      "purpose": "Documents automatic TestFlight chart display and the separate bolus scenario view."
     },
     "Trio.xcodeproj/project.pbxproj": {
       "entries": [
@@ -124,16 +124,16 @@
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 d0556489ff12f573f0de9a9b483154b8f6b5e214"
+        "100644 68d841baf66044ebc1a9f91c1aa2f8146e9875c8"
       ],
-      "purpose": "Displays the experimental curve from stored Trio data in the isolated TestFlight sheet."
+      "purpose": "Shares the TestFlight availability and data status checks with the main chart and defaults to live data on device."
     },
     "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
       "entries": [
         null,
-        "100644 52c1aff3673314a450b0c361546b93ec12377d05"
+        "100644 14f49fe06bf67742505b9f49f7bfbe39ce69e6c0"
       ],
-      "purpose": "Accepts unaligned CGM timestamps and validates hypothetical inputs against recently stored events."
+      "purpose": "Exposes the immutable result type to chart rendering in all configurations."
     },
     "Trio/MyTrio/Prediction/TrioPredictionSnapshotReader.swift": {
       "entries": [
@@ -201,9 +201,9 @@
     "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
       "entries": [
         "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
-        "100644 e2baf38443fca16b74c379e3efa3122f5b3b8904"
+        "100644 f14ed1456b2f8d67c6148103906959492632d032"
       ],
-      "purpose": "Only the scroll gradient and selection indicator read presentation colors"
+      "purpose": "Enables the read-only experimental chart series automatically in myTrio mode on eligible test builds."
     },
     "Trio/Sources/Modules/Home/View/Header/LoopStatusView.swift": {
       "entries": [
@@ -215,9 +215,9 @@
     "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
       "entries": [
         "100644 e84cac530c443f43b948ac1f516af41c209170b2",
-        "100644 2139f85622d6504e4debb4c6557f1c79beb2e698"
+        "100644 28de4ca3545b28d96f2be4ed43e2fb6786084fda"
       ],
-      "purpose": "Conditional synthetic lab button for Debug Simulator and TestFlight, no treatment state access"
+      "purpose": "Removes the separate forecast launcher from the Home screen."
     },
     "Trio/Sources/Modules/Settings/View/SettingsRootView.swift": {
       "entries": [

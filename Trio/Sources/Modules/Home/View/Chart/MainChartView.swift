@@ -107,6 +107,50 @@ struct MainChartView: View {
     /// Measured plot rect of the COB/IOB pane (canvas y-coords) for overlay alignment.
     @State private var cobIobPlotFrame: CGRect = .zero
 
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var liveForecast: [ExperimentalPrediction.Point] = []
+    @State private var forecastStatus: String?
+
+    private var predictionRequested: Bool {
+        scenePhase == .active && appState?.myTrioMode.features.experimentalPrediction == true
+    }
+
+    private var displayedPrediction: [ExperimentalPrediction.Point] {
+        predictionRequested ? liveForecast : []
+    }
+
+    @MainActor private func refreshPrediction() async {
+        liveForecast = []
+        forecastStatus = nil
+        guard predictionRequested, await PredictionDistribution.isAllowed(), !Task.isCancelled else { return }
+        while !Task.isCancelled {
+            let work = Task.detached(priority: .utility) {
+                let snapshot = try await TrioPredictionSnapshotReader.read(reference: Date())
+                return try LoopPredictionEngine.calculate(snapshot).points
+            }
+            do {
+                let points = try await withTaskCancellationHandler(operation: { try await work.value },
+                                                                   onCancel: { work.cancel() })
+                try Task.checkCancellation()
+                liveForecast = points
+                forecastStatus = "Experimentelle myTrio-Prognose"
+            } catch {
+                guard !Task.isCancelled else { return }
+                liveForecast = []
+                forecastStatus = PredictionDistribution.failureMessage(error)
+            }
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
+        }
+    }
+#else
+    private var displayedPrediction: [ExperimentalPrediction.Point] { [] }
+#endif
+
+    private var chartEnd: Date {
+        max(state.endMarker, displayedPrediction.last?.date ?? state.endMarker)
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             MainChartCanvas(
@@ -126,7 +170,8 @@ struct MainChartView: View {
                 basalHeight: basalHeight,
                 mainHeight: mainHeight,
                 cobIobHeight: cobIobHeight,
-                glucoseYDomain: paddedGlucoseYDomain
+                glucoseYDomain: paddedGlucoseYDomain,
+                experimentalForecast: displayedPrediction
             )
             .equatable()
             .offset(x: -canvasOffsetX)
@@ -167,6 +212,23 @@ struct MainChartView: View {
         )
         .clipped()
         .contentShape(Rectangle())
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
+        .overlay(alignment: .bottomLeading) {
+            if predictionRequested, let forecastStatus {
+                Text(forecastStatus)
+                    .font(.caption2)
+                    .padding(4)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 4))
+                    .padding(.bottom, 18)
+                    .allowsHitTesting(false)
+            }
+        }
+        .task(id: predictionRequested) { await refreshPrediction() }
+        .onChange(of: displayedPrediction.last?.date) {
+            scrollPosition = clampedLeadingEdge(scrollPosition)
+            updateRenderWindow(force: true)
+        }
+#endif
         .onPreferenceChange(CobIobPlotFrameKey.self) { cobIobPlotFrame = $0 }
         .simultaneousGesture(panAndInspectGesture)
         .simultaneousGesture(magnifyGesture)
@@ -269,7 +331,7 @@ extension MainChartView {
         let pad = MainChartHelper.Config.renderWindowPadFactor * visibleSeconds
         let margin = MainChartHelper.Config.renderWindowMarginFactor * visibleSeconds
         let domainStart = state.startMarker
-        let domainEnd = max(state.endMarker, domainStart.addingTimeInterval(1))
+        let domainEnd = max(chartEnd, domainStart.addingTimeInterval(1))
         // Trailing overscan can push the visible window past the domain; the
         // window itself never exceeds the domain, so compare clamped edges.
         let visibleStart = max(scrollPosition, domainStart)
@@ -478,7 +540,7 @@ extension MainChartView {
     /// Clamps a proposed leading edge so the visible window never leaves the chart's domain.
     private func clampedLeadingEdge(_ proposed: Date) -> Date {
         let earliest = state.startMarker
-        let latest = state.endMarker.addingTimeInterval(trailingOverscan - visibleSeconds)
+        let latest = chartEnd.addingTimeInterval(trailingOverscan - visibleSeconds)
         return min(max(proposed, earliest), max(earliest, latest))
     }
 
@@ -491,7 +553,7 @@ extension MainChartView {
         momentumTask?.cancel()
         // Wide zoom keeps the forecast-anchored framing; tighter zoom (where anchoring to
         // endMarker pushed `now` off the left) re-anchors to `now` plus a proportional peek.
-        let forecastAnchoredTrailing = state.endMarker.addingTimeInterval(trailingOverscan)
+        let forecastAnchoredTrailing = chartEnd.addingTimeInterval(trailingOverscan)
         let nowAnchoredTrailing = Date.now
             .addingTimeInterval(visibleSeconds * MainChartHelper.Config.followForecastPeekFraction)
         let trailingEdge = min(forecastAnchoredTrailing, nowAnchoredTrailing)
@@ -824,6 +886,7 @@ struct MainChartCanvas: View {
     var mainHeight: CGFloat
     var cobIobHeight: CGFloat
     var glucoseYDomain: ClosedRange<Decimal>
+    var experimentalForecast: [ExperimentalPrediction.Point]
 
     @State var basalProfiles: [BasalProfile] = []
     @State var preparedTempBasals: [(start: Date, end: Date, rate: Double, isScheduled: Bool)] = []
@@ -968,6 +1031,17 @@ extension MainChartCanvas {
                 lastDeterminationDate: state.determinationsFromPersistence.first?.deliverAt ?? .distantPast
             )
 
+            ForEach(experimentalForecast.filter { (windowStart ... windowEnd).contains($0.date) }, id: \.date) { point in
+                LineMark(
+                    x: .value("Time", point.date),
+                    y: .value("Glucose", units == .mmolL ? point.mgdL / 18.01559 : point.mgdL),
+                    series: .value("Forecast", "myTrio")
+                )
+                .foregroundStyle(Color("MyTrioAccentColor"))
+                .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                .interpolationMethod(.linear)
+            }
+
             GlucoseChartView(
                 glucoseData: glucose,
                 units: state.units,
@@ -1016,7 +1090,8 @@ extension MainChartCanvas: Equatable {
             lhs.basalHeight == rhs.basalHeight &&
             lhs.mainHeight == rhs.mainHeight &&
             lhs.cobIobHeight == rhs.cobIobHeight &&
-            lhs.glucoseYDomain == rhs.glucoseYDomain
+            lhs.glucoseYDomain == rhs.glucoseYDomain &&
+            lhs.experimentalForecast == rhs.experimentalForecast
     }
 }
 

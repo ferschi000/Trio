@@ -1,6 +1,6 @@
-#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator)) || MYTRIO_PREDICTION_TEST
 import Foundation
 
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator)) || MYTRIO_PREDICTION_TEST
 struct PredictionSnapshot: Codable, Equatable, Sendable {
     struct Glucose: Codable, Equatable, Sendable {
         let date: Date
@@ -133,6 +133,8 @@ struct PredictionScenario: Equatable, Sendable {
 
 }
 
+#endif
+
 struct ExperimentalPrediction: Equatable, Sendable {
     struct Point: Codable, Equatable, Sendable {
         let date: Date
@@ -145,4 +147,3 @@ struct ExperimentalPrediction: Equatable, Sendable {
     let points: [Point]
     let effects: [Effect]
 }
-#endif
