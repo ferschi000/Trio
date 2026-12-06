@@ -36,6 +36,20 @@ struct PredictionChecks {
         do { try PredictionScenario(grams: .nan).validate(); fatalError("Expected invalid scenario") }
         catch PredictionSnapshot.Problem.invalidScenario {}
 
+        let chosenTime = stable.reference.addingTimeInterval(-1200)
+        let form = PredictionScenario(grams: 15, units: 1.5, mealTime: chosenTime, insulinModel: .lyumjev)
+        precondition(form.hasInputs && form.mealDate(relativeTo: stable.reference) == chosenTime)
+        try form.validate(additionalTo: stable)
+        do {
+            try PredictionScenario(units: 1.5, insulinModel: nil).validate()
+            fatalError("Expected missing insulin model rejection")
+        } catch PredictionSnapshot.Problem.invalidScenario {}
+        do {
+            try PredictionScenario(grams: 15, mealTime: stable.historyStarts.addingTimeInterval(-60))
+                .validate(additionalTo: stable)
+            fatalError("Expected backdated meal outside the model window to be rejected")
+        } catch PredictionSnapshot.Problem.invalidScenario {}
+
         let savedMeal = revise(meals: [
             .init(id: "saved", date: stable.reference, availableAt: stable.reference, grams: 20, absorptionMinutes: 180)
         ])

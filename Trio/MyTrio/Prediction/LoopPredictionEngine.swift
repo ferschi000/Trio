@@ -40,17 +40,9 @@ enum LoopPredictionEngine {
             case .temporaryBasal: type = .tempBasal
             case .suspension: type = .suspend
             }
-            let insulinType: InsulinType
-            switch dose.model {
-            case .humalog: insulinType = .humalog
-            case .novolog: insulinType = .novolog
-            case .apidra: insulinType = .apidra
-            case .fiasp: insulinType = .fiasp
-            case .lyumjev: insulinType = .lyumjev
-            }
             return DoseEntry(type: type, startDate: dose.start, endDate: dose.end, value: dose.deliveredUnits,
                              unit: .units, deliveredUnits: dose.deliveredUnits, syncIdentifier: dose.id,
-                             insulinType: insulinType)
+                             insulinType: insulinType(for: dose.model))
         }
         var carbs = snapshot.meals.map {
             StoredCarbEntry(startDate: $0.date, quantity: HKQuantity(unit: .gram(), doubleValue: $0.grams),
@@ -59,12 +51,12 @@ enum LoopPredictionEngine {
         func future(_ minutes: Int) -> Date {
             snapshot.reference.addingTimeInterval(Double(minutes) * 60)
         }
-        if scenario.units > 0 {
+        if scenario.units > 0, let model = scenario.insulinModel {
             doses.append(DoseEntry(type: .bolus, startDate: future(scenario.insulinDelayMinutes), value: scenario.units,
-                                   unit: .units, deliveredUnits: scenario.units, insulinType: .humalog))
+                                   unit: .units, deliveredUnits: scenario.units, insulinType: insulinType(for: model)))
         }
         if scenario.grams > 0 {
-            carbs.append(StoredCarbEntry(startDate: future(scenario.mealDelayMinutes),
+            carbs.append(StoredCarbEntry(startDate: scenario.mealDate(relativeTo: snapshot.reference),
                                          quantity: HKQuantity(unit: .gram(), doubleValue: scenario.grams),
                                          absorptionTime: Double(scenario.absorptionMinutes) * 60))
         }
@@ -107,5 +99,15 @@ enum LoopPredictionEngine {
         }
         return ExperimentalPrediction(points: points, effects: effects)
     }
+    private static func insulinType(for model: PredictionSnapshot.Dose.Model) -> InsulinType {
+        switch model {
+        case .humalog: return .humalog
+        case .novolog: return .novolog
+        case .apidra: return .apidra
+        case .fiasp: return .fiasp
+        case .lyumjev: return .lyumjev
+        }
+    }
+
 }
 #endif

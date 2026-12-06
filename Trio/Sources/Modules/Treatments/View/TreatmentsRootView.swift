@@ -1,5 +1,6 @@
 import Charts
 import CoreData
+import LoopKit
 import LoopKitUI
 import SwiftUI
 import Swinject
@@ -343,19 +344,36 @@ extension Treatments {
             }
         }
 
+        @ViewBuilder private var forecastChart: some View {
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
+            if appState.myTrioMode.features.experimentalPrediction {
+                let pumpInsulin = state.apsManager?.pumpManager?.status.insulinType
+                let insulinModel = state.externalInsulin ? nil :
+                    pumpInsulin.flatMap { PredictionSnapshot.Dose.Model(rawValue: $0.identifier) }
+                BolusForecastPreview(
+                    scenario: PredictionScenario(grams: NSDecimalNumber(decimal: state.carbs).doubleValue,
+                                                 units: NSDecimalNumber(decimal: state.amount).doubleValue,
+                                                 mealTime: pushed ? state.date : nil, insulinModel: insulinModel),
+                    usesMmol: state.units == .mmolL,
+                    isSubmitting: state.addButtonPressed || state.isAwaitingDeterminationResult
+                )
+            } else {
+                ForecastChart(state: state)
+            }
+#else
+            ForecastChart(state: state)
+#endif
+        }
+
         var body: some View {
             ZStack(alignment: .center) {
                 VStack {
                     ScrollViewReader { proxy in
                         List {
                             Section {
-                                ForecastChart(state: state)
+                                forecastChart
                                     .padding(.vertical)
                             }.listRowBackground(Color.chart)
-
-#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
-                            PredictionLabButton(allowsScenario: true, usesMmol: state.units == .mmolL)
-#endif
 
                             Section {
                                 carbsTextField()

@@ -5,44 +5,6 @@ import StoreKit
 #endif
 import SwiftUI
 
-struct PredictionLabButton: View {
-    let allowsScenario: Bool
-    let usesMmol: Bool
-    @Environment(AppState.self) private var appState: AppState?
-    @State private var presented = false
-    @State private var distributionAllowed = false
-
-    var body: some View {
-        Group {
-            if appState?.myTrioMode.features.experimentalPrediction == true && distributionAllowed {
-                labButton
-            }
-        }
-        .task(id: appState?.myTrioMode) {
-            presented = false
-            distributionAllowed = false
-            guard appState?.myTrioMode.features.experimentalPrediction == true else { return }
-            let allowed = await PredictionDistribution.isAllowed()
-            guard !Task.isCancelled else { return }
-            distributionAllowed = allowed
-        }
-    }
-
-    private var labButton: some View {
-        Button {
-            presented = true
-        } label: {
-            Label("Experimentelle Prognose", systemImage: "waveform.path")
-        }
-        .sheet(isPresented: $presented) {
-            NavigationStack {
-                PredictionLabView(allowsScenario: allowsScenario, usesMmol: usesMmol)
-            }
-        }
-    }
-
-}
-
 enum PredictionDistribution {
     static func isAllowed() async -> Bool {
 #if DEBUG && targetEnvironment(simulator)
@@ -55,223 +17,112 @@ enum PredictionDistribution {
     }
 }
 
-private struct PredictionLabView: View {
-    let allowsScenario: Bool
+struct BolusForecastPreview: View {
+    let scenario: PredictionScenario
     let usesMmol: Bool
-    @Environment(\.dismiss) private var dismiss
+    let isSubmitting: Bool
+
     @Environment(\.scenePhase) private var scenePhase
-    @State private var source = Source.defaultSource
-    @State private var fixture = PredictionFixture.stable
-    @State private var scenario = PredictionScenario()
-    @State private var integral = false
-    @State private var result: Curves?
-    @State private var loading = true
-    @State private var failure: String?
-    @State private var details = false
+    @State private var curves: Curves?
+    @State private var status: String?
 
-    private enum Source: String, Sendable {
-        case trio = "Gespeicherte Trio-Daten"
-        case synthetic = "Synthetische Testdaten"
-
-        static var defaultSource: Self {
-#if targetEnvironment(simulator)
-            .synthetic
-#else
-            .trio
-#endif
-        }
+    private struct Curves: Sendable {
+        let baseline: [ExperimentalPrediction.Point]
+        let withInputs: [ExperimentalPrediction.Point]?
+        let inputStatus: String?
     }
 
     private struct Request: Equatable, Sendable {
-        let source: Source
-        let isActive: Bool
-        let fixture: PredictionFixture
         let scenario: PredictionScenario
-        let integral: Bool
-    }
-
-    private struct Curves: Sendable {
-        let baseline: ExperimentalPrediction
-        let hypothetical: ExperimentalPrediction?
-        let reference: Date
-        let latestGlucose: Date?
-        let models: String
-        let scenarioError: String?
-    }
-
-    private var request: Request {
-        Request(source: source, isActive: scenePhase == .active, fixture: fixture,
-                scenario: allowsScenario ? scenario : .init(), integral: source == .synthetic && integral)
+        let isActive: Bool
     }
 
     var body: some View {
-        Form {
-            Section {
-                Label("Experimentelle Anzeige", systemImage: "flask")
-#if targetEnvironment(simulator)
-                Picker("Datenquelle", selection: $source) {
-                    Text(Source.trio.rawValue).tag(Source.trio)
-                    Text(Source.synthetic.rawValue).tag(Source.synthetic)
-                }
-#endif
-                if source == .synthetic {
-                    Picker("Testfall", selection: $fixture) {
-                        ForEach(PredictionFixture.allCases) { Text($0.rawValue).tag($0) }
+        let request = Request(scenario: scenario, isActive: scenePhase == .active && !isSubmitting)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Glukosevorschau")
+                .font(.headline)
+            if let curves, request.isActive {
+                Chart {
+                    ForEach(curves.baseline, id: \.date) { point in
+                        LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
+                                 series: .value("Verlauf", "Ohne Eingaben"))
+                            .foregroundStyle(Color.secondary)
+                            .interpolationMethod(.linear)
                     }
-                    Toggle("Integral RC verwenden", isOn: $integral)
-                } else {
-                    Text("Anzeige mit gespeicherten Trio-Daten. Für Therapieentscheidungen gilt die reguläre Trio-Ansicht.")
-                }
-            }
-            if allowsScenario {
-                Section("Hypothetische Eingaben") {
-                    TextField("Kohlenhydrate (g)", value: $scenario.grams, format: .number).keyboardType(.decimalPad)
-                    TextField("Angenommenes Insulin · Humalog (IE)", value: $scenario.units, format: .number).keyboardType(.decimalPad)
-                    Stepper("Kohlenhydrate in \(scenario.mealDelayMinutes) min", value: $scenario.mealDelayMinutes, in: 0...120, step: 5)
-                    Stepper("Insulin in \(scenario.insulinDelayMinutes) min", value: $scenario.insulinDelayMinutes, in: 0...120, step: 5)
-                    Stepper("Resorptionsannahme \(scenario.absorptionMinutes) min", value: $scenario.absorptionMinutes, in: 15...360, step: 15)
-                }
-            }
-
-            Section(usesMmol ? "Glukose · mmol/L" : "Glukose · mg/dL") {
-                if loading {
-                    ProgressView("Prognose wird berechnet")
-                } else if let result {
-                    Chart {
-                        ForEach(result.baseline.points, id: \.date) { point in
-                            LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
-                                     series: .value("Prognose", "A"))
-                                .foregroundStyle(Color("MyTrioAccentColor"))
-                                .interpolationMethod(.linear)
-                        }
-                        if let hypothetical = result.hypothetical {
-                            ForEach(hypothetical.points, id: \.date) { point in
-                                LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
-                                         series: .value("Prognose", "B"))
-                                    .foregroundStyle(Color.cyan)
-                                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                                    .interpolationMethod(.linear)
-                            }
-                        }
+                    ForEach(curves.withInputs ?? [], id: \.date) { point in
+                        LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
+                                 series: .value("Verlauf", "Mit Eingaben"))
+                            .foregroundStyle(Color("MyTrioAccentColor"))
+                            .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                            .interpolationMethod(.linear)
                     }
-                    .frame(height: 220)
-                    Text(result.hypothetical == nil ? "A · Ohne zusätzliche Eingaben" :
-                            "A · Ohne zusätzliche Eingaben · B · Hypothetische Eingaben (gestrichelt)")
-                    if let scenarioError = result.scenarioError { Text(scenarioError) }
-                } else if let failure {
-                    Text(failure)
                 }
+                .chartYAxisLabel(usesMmol ? "mmol/L" : "mg/dL")
+                .frame(height: 160)
+                Text(curves.withInputs == nil ? "Ohne zusätzliche Eingaben" :
+                    "Durchgezogen: ohne Eingaben · Gestrichelt: mit Eingaben")
+                    .font(.caption)
+                if let message = curves.inputStatus {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
+                }
+                Text("Hypothetischer Verlauf · keine Dosierungsempfehlung")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if let status, request.isActive {
+                Text(status).font(.caption).foregroundStyle(.secondary)
+            } else if request.isActive {
+                ProgressView("Vorschau wird berechnet")
             }
         }
-        .navigationTitle("myTrio-Prognoselabor")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
-            ToolbarItem(placement: .primaryAction) {
-                Button("Details", systemImage: "info.circle") { details = true }
-            }
-        }
-        .sheet(isPresented: $details) {
-            NavigationStack {
-                List {
-                    Section("Modell") {
-                        Text(LoopPredictionEngine.version)
-                        Text(request.integral ? "Integral Retrospective Correction" : "Standard Retrospective Correction")
-                        Text("5-Minuten-Raster · 370 Minuten Horizont")
-                        if source == .trio {
-                            Text("Resorptionsannahme für gespeicherte Mahlzeiten: 180 Minuten. FPU-Einträge sind ausgenommen.")
-                            Text("Das Modell verwendet die aktuell gespeicherten Tagesprofile auch für die Rückschau. Reguläre Basalabgabe gilt als planmäßig. Trio-UAM geht in diese Kurve nicht ein.")
-                        }
-                        if allowsScenario {
-                            Text("Hypothetische Resorption: \(scenario.absorptionMinutes) Minuten.")
-                        }
-                        if let result {
-                            Text("Referenzzeit: \(result.reference.formatted())")
-                            if let date = result.latestGlucose { Text("Letzter Glukosewert: \(date.formatted())") }
-                            if !result.models.isEmpty { Text("Loop-Modelle der Abgaben: \(result.models)") }
-                        }
-                    }
-                    if let result {
-                        ForEach(result.baseline.effects, id: \.name) { effect in
-                            Section(effect.name) {
-                                if effect.points.isEmpty {
-                                    Text("Kein Effekt aus dem Modell verfügbar.")
-                                } else {
-                                    Chart {
-                                        ForEach(effect.points, id: \.date) { point in
-                                            LineMark(x: .value("Zeit", point.date), y: .value("Effekt", display(point.mgdL)))
-                                        }
-                                    }
-                                    .frame(height: 100)
-                                }
-                            }
-                        }
-                    }
-                }
-                .navigationTitle("Prognosedetails")
-                .toolbar { Button("Schließen") { details = false } }
-            }
-        }
-        .task(id: request) { await calculate(request) }
+        .task(id: request) { await refresh(request) }
     }
 
     private func display(_ mgdL: Double) -> Double { usesMmol ? mgdL / 18.01559 : mgdL }
 
-    @MainActor private func calculate(_ input: Request) async {
-        result = nil
-        failure = nil
-        loading = input.isActive
-        guard input.isActive else { return }
+    @MainActor private func refresh(_ request: Request) async {
+        curves = nil
+        status = nil
+        guard request.isActive else { return }
+        guard await PredictionDistribution.isAllowed() else {
+            if !Task.isCancelled { status = "Glukosevorschau in diesem Build nicht verfügbar." }
+            return
+        }
+        do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+        while !Task.isCancelled {
+            let work = Task.detached(priority: .utility) { try await Self.compute(request.scenario) }
+            do {
+                let result = try await withTaskCancellationHandler(operation: { try await work.value },
+                                                                   onCancel: { work.cancel() })
+                try Task.checkCancellation()
+                curves = result
+                status = nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                curves = nil
+                status = PredictionDistribution.failureMessage(error)
+            }
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
+        }
+    }
+
+    private nonisolated static func compute(_ scenario: PredictionScenario) async throws -> Curves {
+        let snapshot = try await TrioPredictionSnapshotReader.read(reference: Date())
+        let baseline = try LoopPredictionEngine.calculate(snapshot).points
+        guard scenario.hasInputs else { return Curves(baseline: baseline, withInputs: nil, inputStatus: nil) }
+        guard scenario.units == 0 || scenario.insulinModel != nil else {
+            return Curves(baseline: baseline, withInputs: nil, inputStatus: "Für diese Insulineingabe fehlt ein unterstütztes Wirkmodell.")
+        }
         do {
-            try await Task.sleep(for: .milliseconds(300))
-            repeat {
-                do {
-                    let calculated = try await Self.compute(input)
-                    try Task.checkCancellation()
-                    result = calculated
-                    failure = nil
-                } catch {
-                    try Task.checkCancellation()
-                    result = nil
-                    failure = PredictionDistribution.failureMessage(error)
-                }
-                loading = false
-                guard input.source == .trio else { return }
-                try await Task.sleep(for: .seconds(30))
-            } while !Task.isCancelled
+            try scenario.checkRecentMatchingEntries(in: snapshot)
+            let withInputs = try LoopPredictionEngine.calculate(snapshot, scenario: scenario).points
+            return Curves(baseline: baseline, withInputs: withInputs, inputStatus: nil)
         } catch {
-            // SwiftUI cancelled the previous request, for example after input or mode changes.
+            try Task.checkCancellation()
+            return Curves(baseline: baseline, withInputs: nil,
+                          inputStatus: "Vorschau mit Eingaben nicht verfügbar. Prüfe Zeit, Menge und bereits erfasste Einträge.")
         }
     }
-
-    private static func compute(_ input: Request) async throws -> Curves {
-        let work = Task.detached(priority: .utility) {
-            let snapshot: PredictionSnapshot
-            switch input.source {
-            case .trio: snapshot = try await TrioPredictionSnapshotReader.read(reference: Date())
-            case .synthetic: snapshot = input.fixture.snapshot
-            }
-            let base = try LoopPredictionEngine.calculate(snapshot, integralCorrection: input.integral)
-            var hypothetical: ExperimentalPrediction?
-            var scenarioError: String?
-            if input.scenario != .init() {
-                do {
-                    if input.source == .trio {
-                        try input.scenario.checkRecentMatchingEntries(in: snapshot)
-                    }
-                    hypothetical = try LoopPredictionEngine.calculate(snapshot, scenario: input.scenario,
-                                                                      integralCorrection: input.integral)
-                } catch {
-                    try Task.checkCancellation()
-                    scenarioError = "Szenario B ist mit diesen Eingaben nicht verfügbar. Prüfe Zeit, Menge und bereits erfasste Einträge."
-                }
-            }
-            let models = Set(snapshot.doses.map { $0.model.rawValue }).sorted().joined(separator: ", ")
-            return Curves(baseline: base, hypothetical: hypothetical, reference: snapshot.reference,
-                          latestGlucose: snapshot.glucose.last?.date, models: models, scenarioError: scenarioError)
-        }
-        return try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
-    }
-
 }
 
 extension PredictionDistribution {

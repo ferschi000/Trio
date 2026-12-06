@@ -61,9 +61,9 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 4b0619d485bcaffa29ca3e9cb9708b58d2f5b9ba"
+        "100644 dd5d3bf496dbb81d967d60969ddb5d9baa1e2564"
       ],
-      "purpose": "Documents automatic TestFlight chart display and the separate bolus scenario view."
+      "purpose": "Documents the inline bolus preview, its model and data limitations."
     },
     "Trio.xcodeproj/project.pbxproj": {
       "entries": [
@@ -103,9 +103,9 @@
     "Trio/MyTrio/Prediction/LoopPredictionEngine.swift": {
       "entries": [
         null,
-        "100644 d5eddde183eca7e0e0b88b1a3f48d5e61fd372b4"
+        "100644 771b4e3aa3338ac4740bb6647a8e5f472a93284f"
       ],
-      "purpose": "Maps supported read-only display inputs to existing LoopKit insulin models."
+      "purpose": "Uses the chosen hypothetical insulin model and meal time in display-only calculations."
     },
     "Trio/MyTrio/Prediction/PredictionEvaluation.swift": {
       "entries": [
@@ -124,16 +124,16 @@
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 68d841baf66044ebc1a9f91c1aa2f8146e9875c8"
+        "100644 6b4c50b501bdf92d52171dc52b9f0c97a3daa73e"
       ],
-      "purpose": "Shares the TestFlight availability and data status checks with the main chart and defaults to live data on device."
+      "purpose": "Displays the inline baseline and form-based hypothetical forecast in eligible test builds."
     },
     "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
       "entries": [
         null,
-        "100644 14f49fe06bf67742505b9f49f7bfbe39ce69e6c0"
+        "100644 157496547523166f969fd224d282e642c88b94ec"
       ],
-      "purpose": "Exposes the immutable result type to chart rendering in all configurations."
+      "purpose": "Validates display scenario meal times, insulin models, and recent duplicate inputs."
     },
     "Trio/MyTrio/Prediction/TrioPredictionSnapshotReader.swift": {
       "entries": [
@@ -236,9 +236,9 @@
     "Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift": {
       "entries": [
         "100644 1c9730174de7f9d8859bc8a01dd7a99cb68cabd6",
-        "100644 85590ca3bc58eaa5a99319485d19e775ddbaac73"
+        "100644 7942d3e8a9f37eeb6f85ae6e583fe764ae905851"
       ],
-      "purpose": "Conditional synthetic lab button for Debug Simulator and TestFlight, no treatment state access"
+      "purpose": "Passes copies of treatment form values to the inline forecast display without modifying treatment logic."
     },
     "Trio/Sources/Views/TagCloudView.swift": {
       "entries": [
@@ -264,9 +264,9 @@
     "TrioTests/MyTrio/PredictionChecks.swift": {
       "entries": [
         null,
-        "100644 bd42ddc1f5a157e499dc4792e74e26bff1207989"
+        "100644 18977704fa2c663db92ffdefb6573af30c0d4070"
       ],
-      "purpose": "Checks off-grid CGM timestamps and recent hypothetical duplicates in isolated fixtures."
+      "purpose": "Checks form scenarios with explicit meal times and insulin model requirements."
     },
     "fastlane/Fastfile": {
       "entries": [

@@ -94,19 +94,31 @@ struct PredictionScenario: Equatable, Sendable {
     var mealDelayMinutes: Int = 0
     var insulinDelayMinutes: Int = 0
     var absorptionMinutes: Int = 180
+    var mealTime: Date?
+    var insulinModel: PredictionSnapshot.Dose.Model? = .humalog
+
+    var hasInputs: Bool { grams != 0 || units != 0 }
+
+    func mealDate(relativeTo reference: Date) -> Date {
+        mealTime ?? reference.addingTimeInterval(Double(mealDelayMinutes) * 60)
+    }
 
     func validate() throws {
         guard (0...300).contains(grams), (0...30).contains(units),
               (0...120).contains(mealDelayMinutes), (0...120).contains(insulinDelayMinutes),
-              (15...360).contains(absorptionMinutes) else {
+              (15...360).contains(absorptionMinutes), units == 0 || insulinModel != nil else {
             throw PredictionSnapshot.Problem.invalidScenario
         }
     }
 
     func validate(additionalTo snapshot: PredictionSnapshot) throws {
         try validate()
-        let mealDate = snapshot.reference.addingTimeInterval(Double(mealDelayMinutes) * 60)
+        let mealDate = mealDate(relativeTo: snapshot.reference)
         let insulinDate = snapshot.reference.addingTimeInterval(Double(insulinDelayMinutes) * 60)
+        let latestMeal = snapshot.reference.addingTimeInterval(120 * 60)
+        guard grams == 0 || (snapshot.historyStarts...latestMeal).contains(mealDate) else {
+            throw PredictionSnapshot.Problem.invalidScenario
+        }
         if grams > 0, snapshot.meals.contains(where: { $0.date == mealDate && $0.grams == grams }) {
             throw PredictionSnapshot.Problem.invalidScenario
         }
@@ -118,7 +130,7 @@ struct PredictionScenario: Equatable, Sendable {
     }
     // A proposed immediate input may already have reached the store since the sheet opened.
     func checkRecentMatchingEntries(in snapshot: PredictionSnapshot) throws {
-        let mealDate = snapshot.reference.addingTimeInterval(Double(mealDelayMinutes) * 60)
+        let mealDate = mealDate(relativeTo: snapshot.reference)
         let insulinDate = snapshot.reference.addingTimeInterval(Double(insulinDelayMinutes) * 60)
         let recent: TimeInterval = 15 * 60
         let duplicateMeal = grams > 0 && snapshot.meals.contains {
