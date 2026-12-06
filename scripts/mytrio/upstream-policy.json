@@ -1,0 +1,223 @@
+{
+  "tag": "v1.0.2",
+  "commit": "0b29cd53415e7f0e668677749cad8daf81c68c2f",
+  "reviewed_differences": {
+    ".github/workflows/add_identifiers.yml": {
+      "entries": [
+        "100644 2fe6142984e0b3e0ed40ca57b0ab481a319c5c0c",
+        "100644 7aa012568b7b123d6350d275029d8ea3e6db6061"
+      ],
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+    },
+    ".github/workflows/build_trio.yml": {
+      "entries": [
+        "100644 69ce6bf4543b0d0509e0cc083edb3c6fe3ec473e",
+        "100644 1d35d1e682ea4e7ddc71acbd2e86524cd7a02335"
+      ],
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+    },
+    ".github/workflows/create_certs.yml": {
+      "entries": [
+        "100644 e8f998afb1fc7521f82c45191a5c3c16027ee57f",
+        "100644 9e5bfe077e9c24a21934d3fa9195780512f5001f"
+      ],
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+    },
+    ".github/workflows/mytrio-simulator.yml": {
+      "entries": [
+        null,
+        "100644 f0f0b98d1af675d686725dfcf98ae56a4c6ddc32"
+      ],
+      "purpose": "Branch-scoped unsigned iOS Simulator compilation and artifact upload with read-only permissions"
+    },
+    ".github/workflows/mytrio-upstream.yml": {
+      "entries": [
+        null,
+        "100644 57e4c6fac3a0bbb1f6cce3c7243f1043d1ebbeb8"
+      ],
+      "purpose": "Upstream review, non-release tests, or documentation"
+    },
+    ".github/workflows/validate_secrets.yml": {
+      "entries": [
+        "100644 ea150c0c53d213a30450db8dfc6d4c28669d0ce5",
+        "100644 d445181418f66f29f024f8103bb038fdf6fb5098"
+      ],
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+    },
+    "Config.xcconfig": {
+      "entries": [
+        "100644 a1ceba988365b7c5743b8f0e43810361b8f0fa4f",
+        "100644 e6dfbbfea3cd52300f34d7d72a5016bfa14cc496"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "MYTRIO_ARCHITECTURE.md": {
+      "entries": [
+        null,
+        "100644 1a0a2b38c485d5f66aa7b6fa76bb2fbee2d3a258"
+      ],
+      "purpose": "Upstream review, non-release tests, or documentation"
+    },
+    "Trio.xcodeproj/project.pbxproj": {
+      "entries": [
+        "100644 e6f6b54ed6f85297479fd912c7a72e4536d1724e",
+        "100644 45ce950825d34f07643742fc88d2163e7ecc1014"
+      ],
+      "purpose": "Three Swift presentation files added to the iPhone app Sources build phase"
+    },
+    "Trio/MyTrio/MyTrioAlgorithmDetails.swift": {
+      "entries": [
+        null,
+        "100644 dd1f41d0e9454b1725e968199ea198e90be4a0d6"
+      ],
+      "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "Trio/MyTrio/MyTrioMode.swift": {
+      "entries": [
+        null,
+        "100644 7723a8828881699c791e42332fe9d998a04fa96a"
+      ],
+      "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "Trio/MyTrio/MyTrioPresentation.swift": {
+      "entries": [
+        null,
+        "100644 913aea00c44ef2f9937a637aa781b5aee7949f82"
+      ],
+      "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "Trio/MyTrio/NOTIFICATIONS.md": {
+      "entries": [
+        null,
+        "100644 3e80fe7dc4366a8a21f7020e09b17e1513c4154c"
+      ],
+      "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "Trio/Resources/Assets.xcassets/MyTrioAccentColor.colorset/Contents.json": {
+      "entries": [
+        null,
+        "100644 cf13ca2823141b6515c6af793e57bcdcd3e920c2"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Resources/Assets.xcassets/MyTrioBackground_DarkBlue.colorset/Contents.json": {
+      "entries": [
+        null,
+        "100644 1e302e00dc41a2ae9a16e7180c2aa6ffa73b2a2e"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Resources/Assets.xcassets/MyTrioBackground_DarkerDarkBlue.colorset/Contents.json": {
+      "entries": [
+        null,
+        "100644 0669f30f99b806624791aae7a4464907b6d421bb"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Resources/Assets.xcassets/MyTrioTabBar.colorset/Contents.json": {
+      "entries": [
+        null,
+        "100644 9e54a643d2bb766bedf5d0399fd210da5ea45e3e"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Resources/Assets.xcassets/app_icons/trioBlack.appiconset/trioBlack.png": {
+      "entries": [
+        "100644 de09fd016edceccd06c337d7984c43770dca03ee",
+        "100644 c07a9263571ec35e3ca901c04d3738b2cad5ad74"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Resources/InfoPlist.xcstrings": {
+      "entries": [
+        "100644 fbf2be848f7872dea174c83bfa0cd7c8bed9a963",
+        "100644 5b0369f45de12cdb139a4b2911918a2d3b98cea1"
+      ],
+      "purpose": "Existing app identity or presentation assets"
+    },
+    "Trio/Sources/Application/AppState.swift": {
+      "entries": [
+        "100644 f91b11d64dacebf64fb08a6da44ebb9cf27e455e",
+        "100644 e8bef53c0160bc011bde27d75184586085bda947"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Application/TrioApp.swift": {
+      "entries": [
+        "100644 7b224221c687574254838417eeb59bb09cc21694",
+        "100644 8526d40e1c03460859957535379073d027526890"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
+      "entries": [
+        "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
+        "100644 e2baf38443fca16b74c379e3efa3122f5b3b8904"
+      ],
+      "purpose": "Only the scroll gradient and selection indicator read presentation colors"
+    },
+    "Trio/Sources/Modules/Home/View/Header/LoopStatusView.swift": {
+      "entries": [
+        "100644 6fc622929c39da90e963568b9c3eb6e0832ed553",
+        "100644 93fa539fc00a9aa6b667c35d4b7f2db1b4b14542"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
+      "entries": [
+        "100644 e84cac530c443f43b948ac1f516af41c209170b2",
+        "100644 28de4ca3545b28d96f2be4ed43e2fb6786084fda"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Modules/Settings/View/SettingsRootView.swift": {
+      "entries": [
+        "100644 214afda1befd47de2425e85c0cbc638ad45abff6",
+        "100644 920f39e037c0a2c206c5f5374ecc208b7d4560f7"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "Trio/Sources/Views/TagCloudView.swift": {
+      "entries": [
+        "100644 52fbee414fc3cb3e6884a70b5a880e3cd56955e9",
+        "100644 15406e362f1d2f747c572166c5e84cbd0a061acc"
+      ],
+      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+    },
+    "TrioTests/MyTrio/MyTrioModeChecks.swift": {
+      "entries": [
+        null,
+        "100644 9833b0f37fec5ee49a5c9c9afaecaaf5c492f2d8"
+      ],
+      "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "fastlane/Fastfile": {
+      "entries": [
+        "100644 2497eb86ecdb9031101b110817a002eaf6da1bf8",
+        "100644 bd2eed9cccf537076b1b580cf91014aa8f663464"
+      ],
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+    },
+    "scripts/mytrio/check-integrity.py": {
+      "entries": [
+        null,
+        "100644 f96d2657582d5752e33f9e310fff4b9788934fdb"
+      ],
+      "purpose": "Upstream review, non-release tests, or documentation"
+    },
+    "scripts/mytrio/prepare-upstream.sh": {
+      "entries": [
+        null,
+        "100644 cd0226ab6ed2c1cccadb70682eda1ea4a08f3152"
+      ],
+      "purpose": "Upstream review, non-release tests, or documentation"
+    },
+    "scripts/mytrio/test-mode.sh": {
+      "entries": [
+        null,
+        "100644 46442982a7e64acebe1b5f792717f11a388786ea"
+      ],
+      "purpose": "Upstream review, non-release tests, or documentation"
+    }
+  }
+}

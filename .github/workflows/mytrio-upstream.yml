@@ -1,0 +1,55 @@
+name: Review myTrio upstream integration
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Official Trio release tag (blank discovers latest non-prerelease)
+        type: string
+        required: false
+  pull_request:
+    branches: [myTrio-dev, myTrio-dev-architecture]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch and verify the official pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r tag sha < <(python3 -c 'import json; p=json.load(open("scripts/mytrio/upstream-policy.json")); print(p["tag"], p["commit"])')
+          git check-ref-format "refs/tags/$tag"
+          git fetch --no-tags https://github.com/nightscout/Trio.git "refs/tags/$tag:refs/mytrio/verification/$tag"
+          test "$(git rev-parse "refs/mytrio/verification/$tag^{commit}")" = "$sha"
+          git merge-base --is-ancestor "$sha" HEAD
+      - name: Verify protected tree and mode preference
+        run: |
+          python3 scripts/mytrio/check-integrity.py
+          bash scripts/mytrio/test-mode.sh
+      - name: Prepare official release candidate
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_RELEASE: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$REQUESTED_RELEASE
+          if [[ -z "$tag" ]]; then
+            tag=$(curl --fail --silent --show-error https://api.github.com/repos/nightscout/Trio/releases/latest |
+              python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
+          fi
+          bash scripts/mytrio/prepare-upstream.sh "$tag" "$RUNNER_TEMP/mytrio-integration"
+      - name: Upload integration report and candidate bundle
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mytrio-upstream-review
+          path: ${{ runner.temp }}/mytrio-integration
+          if-no-files-found: ignore

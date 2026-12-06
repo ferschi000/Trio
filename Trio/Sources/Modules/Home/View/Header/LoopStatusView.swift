@@ -79,7 +79,8 @@ struct LoopStatusView: View {
 
                     TagCloudView(
                         tags: getComputedTags(determination),
-                        shouldParseToMmolL: state.units == .mmolL
+                        shouldParseToMmolL: state.units == .mmolL,
+                        showsParameterHelp: appState.myTrioMode.features.extendedAlgorithmDetails
                     )
 
                     Text("Current Algorithm Reasoning").bold().padding(.top)
@@ -87,7 +88,8 @@ struct LoopStatusView: View {
                     Text(
                         self
                             .parseReasonConclusion(
-                                determination.reasonConclusion,
+                                appState.myTrioMode.features.extendedAlgorithmDetails ?
+                                    MyTrioAlgorithmDetails.expandedReason(determination.reason ?? "") : determination.reasonConclusion,
                                 isMmolL: state.units == .mmolL
                             )
                     )
@@ -318,6 +320,9 @@ struct LoopStatusView: View {
 
     private func getComputedTags(_ determination: OrefDetermination) -> [String] {
         var tags: [String] = determination.reasonParts
+        if appState.myTrioMode.features.extendedAlgorithmDetails {
+            MyTrioAlgorithmDetails.addMetrics(from: determination, to: &tags, isMmolL: state.units == .mmolL)
+        }
 
         if state.isSmoothingEnabled {
             tags.append("Smoothing: On")

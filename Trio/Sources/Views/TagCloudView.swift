@@ -6,6 +6,7 @@ import Swinject
 struct TagCloudView: View {
     var tags: [String]
     var shouldParseToMmolL: Bool
+    var showsParameterHelp = false
 
     @Environment(\.colorScheme) var colorScheme
 
@@ -86,8 +87,14 @@ struct TagCloudView: View {
         let formattedTextTag = formatGlucoseTags(textTag, isMmolL: isMmolL)
 
         return ZStack {
-            Text(formattedTextTag)
-                .padding(.horizontal, 10)
+            Group {
+                if showsParameterHelp {
+                    MyTrioHelpChip(tag: textTag, displayText: formattedTextTag)
+                } else {
+                    Text(formattedTextTag)
+                        .padding(.horizontal, 10)
+                }
+            }
                 .padding(.vertical, 5)
                 .font(.subheadline)
                 .fontWeight(.semibold)
