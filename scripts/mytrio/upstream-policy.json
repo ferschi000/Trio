@@ -12,7 +12,7 @@
     ".github/workflows/build_trio.yml": {
       "entries": [
         "100644 69ce6bf4543b0d0509e0cc083edb3c6fe3ec473e",
-        "100644 f24994980373d748bfc91f551e4c10a2293c54a6"
+        "100644 e81f8ef9396eadf688472bd97d6b42b6d5739f69"
       ],
       "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head; archive flag for the isolated synthetic lab on manually dispatched myTrio-dev TestFlight builds"
     },
@@ -61,7 +61,7 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 acb9233b9cd49347e002027e939265be7c9f38e0"
+        "100644 8edb67a0df4214aa122365d43368311910737fc4"
       ],
       "purpose": "Documents the inline bolus preview, its model and data limitations."
     },
@@ -187,7 +187,7 @@
     "Trio/Sources/Application/AppState.swift": {
       "entries": [
         "100644 f91b11d64dacebf64fb08a6da44ebb9cf27e455e",
-        "100644 e8bef53c0160bc011bde27d75184586085bda947"
+        "100644 21bab8cb8b4d91c434bce9e104d8589d08f24a5c"
       ],
       "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
     },
@@ -201,7 +201,7 @@
     "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
       "entries": [
         "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
-        "100644 7770bc8a5ecec7945855217533db5cde6bb858bc"
+        "100644 c5888228ca330266139a604ce1d5ef69244a1253"
       ],
       "purpose": "Switches the display-only forecast in myTrio test builds and isolates the chart transition with a consistent viewport."
     },
@@ -215,14 +215,14 @@
     "Trio/Sources/Modules/Home/View/HomeRootView+Header.swift": {
       "entries": [
         "100644 f9b3eeeeb92c7e1be5123929efa6625c0e6a6c6c",
-        "100644 a839f4f37d87969cac6b6f6eb064e23bb93656d9"
+        "100644 5af28cd25de24e42f19237549f65ed8d9035942c"
       ],
       "purpose": "Adds a compact shortcut to the existing persistent presentation mode, above the Home loop status."
     },
     "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
       "entries": [
         "100644 e84cac530c443f43b948ac1f516af41c209170b2",
-        "100644 28de4ca3545b28d96f2be4ed43e2fb6786084fda"
+        "100644 7acc24057ac6ce9e74667381b2241c6d140e3052"
       ],
       "purpose": "Removes the separate forecast launcher from the Home screen."
     },
@@ -236,7 +236,7 @@
     "Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift": {
       "entries": [
         "100644 1c9730174de7f9d8859bc8a01dd7a99cb68cabd6",
-        "100644 7942d3e8a9f37eeb6f85ae6e583fe764ae905851"
+        "100644 4b61c10650076f3ac7da107969496650fc880257"
       ],
       "purpose": "Passes copies of treatment form values to the inline forecast display without modifying treatment logic."
     },

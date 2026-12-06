@@ -231,7 +231,7 @@ extension Home {
                         BluetoothRequiredView()
                     } else {
                         HStack(alignment: .center, spacing: 0) {
-                            pumpView
+                            leftHeaderPanel()
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             glucoseView

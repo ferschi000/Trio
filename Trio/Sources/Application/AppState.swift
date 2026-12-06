@@ -7,10 +7,18 @@ import UIKit
     private let myTrioModeStore = MyTrioModeStore()
     private(set) var myTrioMode = MyTrioModeStore().mode
 
+    // Deliberately session-only so a failed forecast cannot re-enable itself on relaunch.
+    var myTrioPredictionEnabled = false
+
+    var showsMyTrioPrediction: Bool {
+        myTrioMode.features.experimentalPrediction && myTrioPredictionEnabled
+    }
+
     var myTrioTheme: MyTrioTheme { MyTrioTheme(features: myTrioMode.features) }
 
     func setMyTrioMode(_ mode: MyTrioMode) {
         guard mode != myTrioMode else { return }
+        myTrioPredictionEnabled = false
         myTrioModeStore.save(mode)
         myTrioMode = mode
     }

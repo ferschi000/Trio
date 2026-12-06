@@ -117,7 +117,7 @@ struct MainChartView: View {
     @State private var forecastStatus: String?
 
     private var usesExperimentalForecast: Bool {
-        appState?.myTrioMode.features.experimentalPrediction == true
+        appState?.showsMyTrioPrediction == true
     }
 
     private var predictionRequested: Bool {

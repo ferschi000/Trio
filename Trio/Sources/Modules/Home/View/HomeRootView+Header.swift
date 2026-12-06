@@ -108,6 +108,36 @@ extension Home.RootView {
         }
     }
 
+    @ViewBuilder func leftHeaderPanel() -> some View {
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
+        if appState.myTrioMode.features.experimentalPrediction {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    appState.myTrioPredictionEnabled.toggle()
+                } label: {
+                    Label("Prognose", systemImage: appState.myTrioPredictionEnabled ? "checkmark.circle.fill" : "circle")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(.regularMaterial, in: Capsule())
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(Text(appState.myTrioPredictionEnabled ? "Ein" : "Aus"))
+
+                pumpView
+            }
+        } else {
+            pumpView
+        }
+#else
+        pumpView
+#endif
+    }
+
     var pumpView: some View {
         PumpView(
             reservoir: state.reservoir,

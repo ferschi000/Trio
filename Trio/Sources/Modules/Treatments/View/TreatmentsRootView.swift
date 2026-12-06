@@ -346,7 +346,7 @@ extension Treatments {
 
         @ViewBuilder private var forecastChart: some View {
 #if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
-            if appState.myTrioMode.features.experimentalPrediction {
+            if appState.showsMyTrioPrediction {
                 let pumpInsulin = state.apsManager?.pumpManager?.status.insulinType
                 let insulinModel = state.externalInsulin ? nil :
                     pumpInsulin.flatMap { PredictionSnapshot.Dose.Model(rawValue: $0.identifier) }
