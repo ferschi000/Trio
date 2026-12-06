@@ -12,9 +12,9 @@
     ".github/workflows/build_trio.yml": {
       "entries": [
         "100644 69ce6bf4543b0d0509e0cc083edb3c6fe3ec473e",
-        "100644 1d35d1e682ea4e7ddc71acbd2e86524cd7a02335"
+        "100644 e81f8ef9396eadf688472bd97d6b42b6d5739f69"
       ],
-      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head"
+      "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head; archive flag for the isolated synthetic lab on manually dispatched myTrio-dev TestFlight builds"
     },
     ".github/workflows/create_certs.yml": {
       "entries": [
@@ -61,7 +61,7 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 182f5fdb596f81aeb84b5a42a5ae59571ce904bd"
+        "100644 2bfc894a090a830f74a681fbbe1272fcf9b5e713"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
@@ -103,35 +103,35 @@
     "Trio/MyTrio/Prediction/LoopPredictionEngine.swift": {
       "entries": [
         null,
-        "100644 d2c73b8ea50219ca3c2eacac043309b1f9353f73"
+        "100644 301e366c3b0022e37aefccfcb61b40e16b5d7711"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/MyTrio/Prediction/PredictionEvaluation.swift": {
       "entries": [
         null,
-        "100644 210529007a0cbc44d9f2e46603d7701377aafa0d"
+        "100644 809d1f114ebc5822be9125e1f4e0722547950b60"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/MyTrio/Prediction/PredictionFixtures.swift": {
       "entries": [
         null,
-        "100644 fefda5c417578a332467660d94002dffc293c733"
+        "100644 dcadaf7ab61a8f02fd2fff1b693fe8c6450f225d"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/MyTrio/Prediction/PredictionLabView.swift": {
       "entries": [
         null,
-        "100644 76abc3af4e4ee5045911c32b696d7a3300110dea"
+        "100644 2b6f0fe81fb1aba73859c1f86370cdbaee248e5a"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
       "entries": [
         null,
-        "100644 a3606274b32fadef901cd388242d937ee70d7259"
+        "100644 710e672f2c5e38f202404845df020329a3cecc6c"
       ],
       "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
@@ -208,9 +208,9 @@
     "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
       "entries": [
         "100644 e84cac530c443f43b948ac1f516af41c209170b2",
-        "100644 8b1f077c13fa56504eb3d936f264b4cc615a03e4"
+        "100644 2139f85622d6504e4debb4c6557f1c79beb2e698"
       ],
-      "purpose": "Simulator-only button attachment, no treatment state access"
+      "purpose": "Conditional synthetic lab button for Debug Simulator and TestFlight, no treatment state access"
     },
     "Trio/Sources/Modules/Settings/View/SettingsRootView.swift": {
       "entries": [
@@ -222,9 +222,9 @@
     "Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift": {
       "entries": [
         "100644 1c9730174de7f9d8859bc8a01dd7a99cb68cabd6",
-        "100644 569a86167bf0a6dc9e020a8d00c7fb9ea08a2d3b"
+        "100644 85590ca3bc58eaa5a99319485d19e775ddbaac73"
       ],
-      "purpose": "Simulator-only button attachment, no treatment state access"
+      "purpose": "Conditional synthetic lab button for Debug Simulator and TestFlight, no treatment state access"
     },
     "Trio/Sources/Views/TagCloudView.swift": {
       "entries": [

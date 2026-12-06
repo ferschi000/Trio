@@ -1,5 +1,8 @@
-#if DEBUG && targetEnvironment(simulator)
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
 import Charts
+#if MYTRIO_PREDICTION_TESTFLIGHT && !targetEnvironment(simulator)
+import StoreKit
+#endif
 import SwiftUI
 
 struct PredictionLabButton: View {
@@ -7,21 +10,45 @@ struct PredictionLabButton: View {
     let usesMmol: Bool
     @Environment(AppState.self) private var appState: AppState?
     @State private var presented = false
+    @State private var distributionAllowed = false
 
     var body: some View {
-        if appState?.myTrioMode.features.experimentalPrediction == true {
-            Button {
-                presented = true
-            } label: {
-                Label("Experimentelle Prognose · Simulator", systemImage: "waveform.path")
+        Group {
+            if appState?.myTrioMode.features.experimentalPrediction == true && distributionAllowed {
+                labButton
             }
-            .sheet(isPresented: $presented) {
-                NavigationStack {
-                    PredictionLabView(allowsScenario: allowsScenario, usesMmol: usesMmol)
-                }
-            }
-            .onChange(of: appState?.myTrioMode) { _, _ in presented = false }
         }
+        .task(id: appState?.myTrioMode) {
+            presented = false
+            distributionAllowed = false
+            guard appState?.myTrioMode.features.experimentalPrediction == true else { return }
+            let allowed = await isAllowedDistribution()
+            guard !Task.isCancelled else { return }
+            distributionAllowed = allowed
+        }
+    }
+
+    private var labButton: some View {
+        Button {
+            presented = true
+        } label: {
+            Label("Experimentelle Prognose", systemImage: "waveform.path")
+        }
+        .sheet(isPresented: $presented) {
+            NavigationStack {
+                PredictionLabView(allowsScenario: allowsScenario, usesMmol: usesMmol)
+            }
+        }
+    }
+
+    private func isAllowedDistribution() async -> Bool {
+#if DEBUG && targetEnvironment(simulator)
+        true
+#else
+        guard let verification = try? await AppTransaction.shared,
+              case let .verified(transaction) = verification else { return false }
+        return transaction.environment == .sandbox
+#endif
     }
 }
 

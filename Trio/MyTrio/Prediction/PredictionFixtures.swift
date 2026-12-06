@@ -1,4 +1,4 @@
-#if (DEBUG && targetEnvironment(simulator)) || MYTRIO_PREDICTION_TEST
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator)) || MYTRIO_PREDICTION_TEST
 import Foundation
 
 enum PredictionFixture: String, CaseIterable, Identifiable, Sendable {

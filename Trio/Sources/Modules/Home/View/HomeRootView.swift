@@ -101,7 +101,7 @@ extension Home {
                 chartInfoButton
                     .offset(x: 0, y: -18)
             }
-#if DEBUG && targetEnvironment(simulator)
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
             .overlay(alignment: .bottomLeading) {
                 PredictionLabButton(allowsScenario: false, usesMmol: state.units == .mmolL)
                     .font(.caption)

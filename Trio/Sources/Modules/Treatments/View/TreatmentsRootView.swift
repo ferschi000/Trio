@@ -353,7 +353,7 @@ extension Treatments {
                                     .padding(.vertical)
                             }.listRowBackground(Color.chart)
 
-#if DEBUG && targetEnvironment(simulator)
+#if (DEBUG && targetEnvironment(simulator)) || (MYTRIO_PREDICTION_TESTFLIGHT && os(iOS) && !targetEnvironment(simulator))
                             PredictionLabButton(allowsScenario: true, usesMmol: state.units == .mmolL)
 #endif
 

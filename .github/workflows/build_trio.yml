@@ -251,14 +251,23 @@ jobs:
       # DEV_BRANCH_WARNING_DISABLED to true (Settings > Secrets and variables > Actions
       # > Variables). Intended for forks and redistributions that always build from
       # their own branch - if you are testing dev, leave this alone and keep the warning.
-      - name: Configure Dev Branch Warning
-        if: vars.DEV_BRANCH_WARNING_DISABLED == 'true'
+      - name: Configure build-only Swift flags
+        env:
+          DISABLE_DEV_WARNING: ${{ vars.DEV_BRANCH_WARNING_DISABLED }}
+        shell: bash
         run: |
-          # ConfigOverride.xcconfig is gitignored and is included by Config.xcconfig,
-          # so writing it here feeds the flag into the Release build without touching
-          # any tracked file.
-          echo 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) DEV_BRANCH_WARNING_DISABLED' >> ConfigOverride.xcconfig
-          echo "::warning::Development branch warning disabled for this build."
+          set -euo pipefail
+          conditions='$(inherited)'
+          if [[ "$DISABLE_DEV_WARNING" == 'true' ]]; then
+            conditions+=" DEV_BRANCH_WARNING_DISABLED"
+            echo "::warning::Development branch warning disabled for this build."
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' && "$GITHUB_REF" == 'refs/heads/myTrio-dev' ]]; then
+            conditions+=" MYTRIO_PREDICTION_TESTFLIGHT"
+          fi
+          if [[ "$conditions" != '$(inherited)' ]]; then
+            printf 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = %s\n' "$conditions" >> ConfigOverride.xcconfig
+          fi
 
       # Install dependencies in a consistent Ruby environment
       - name: Install Project Dependencies
