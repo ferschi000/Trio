@@ -112,8 +112,12 @@ struct MainChartView: View {
     @State private var liveForecast: [ExperimentalPrediction.Point] = []
     @State private var forecastStatus: String?
 
+    private var usesExperimentalForecast: Bool {
+        appState?.myTrioMode.features.experimentalPrediction == true
+    }
+
     private var predictionRequested: Bool {
-        scenePhase == .active && appState?.myTrioMode.features.experimentalPrediction == true
+        scenePhase == .active && usesExperimentalForecast
     }
 
     private var displayedPrediction: [ExperimentalPrediction.Point] {
@@ -123,7 +127,13 @@ struct MainChartView: View {
     @MainActor private func refreshPrediction() async {
         liveForecast = []
         forecastStatus = nil
-        guard predictionRequested, await PredictionDistribution.isAllowed(), !Task.isCancelled else { return }
+        guard predictionRequested else { return }
+        let distributionAllowed = await PredictionDistribution.isAllowed()
+        guard !Task.isCancelled else { return }
+        guard distributionAllowed else {
+            forecastStatus = "Die experimentelle Prognose ist in diesem Build nicht verfügbar."
+            return
+        }
         while !Task.isCancelled {
             let work = Task.detached(priority: .utility) {
                 let snapshot = try await TrioPredictionSnapshotReader.read(reference: Date())
@@ -144,6 +154,7 @@ struct MainChartView: View {
         }
     }
 #else
+    private var usesExperimentalForecast: Bool { false }
     private var displayedPrediction: [ExperimentalPrediction.Point] { [] }
 #endif
 
@@ -171,6 +182,7 @@ struct MainChartView: View {
                 mainHeight: mainHeight,
                 cobIobHeight: cobIobHeight,
                 glucoseYDomain: paddedGlucoseYDomain,
+                usesExperimentalForecast: usesExperimentalForecast,
                 experimentalForecast: displayedPrediction
             )
             .equatable()
@@ -886,6 +898,7 @@ struct MainChartCanvas: View {
     var mainHeight: CGFloat
     var cobIobHeight: CGFloat
     var glucoseYDomain: ClosedRange<Decimal>
+    var usesExperimentalForecast: Bool
     var experimentalForecast: [ExperimentalPrediction.Point]
 
     @State var basalProfiles: [BasalProfile] = []
@@ -1021,25 +1034,27 @@ extension MainChartCanvas {
                     .asMmolL
             )
 
-            ForecastView(
-                preprocessedData: state.preprocessedData,
-                minForecast: state.minForecast,
-                maxForecast: state.maxForecast,
-                units: state.units,
-                maxValue: state.maxYAxisValue,
-                forecastDisplayType: state.forecastDisplayType,
-                lastDeterminationDate: state.determinationsFromPersistence.first?.deliverAt ?? .distantPast
-            )
-
-            ForEach(experimentalForecast.filter { (windowStart ... windowEnd).contains($0.date) }, id: \.date) { point in
-                LineMark(
-                    x: .value("Time", point.date),
-                    y: .value("Glucose", units == .mmolL ? point.mgdL / 18.01559 : point.mgdL),
-                    series: .value("Forecast", "myTrio")
+            if usesExperimentalForecast {
+                ForEach(experimentalForecast.filter { (windowStart ... windowEnd).contains($0.date) }, id: \.date) { point in
+                    LineMark(
+                        x: .value("Time", point.date),
+                        y: .value("Glucose", units == .mmolL ? point.mgdL / 18.01559 : point.mgdL),
+                        series: .value("Forecast", "myTrio")
+                    )
+                    .foregroundStyle(Color("MyTrioAccentColor"))
+                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                    .interpolationMethod(.linear)
+                }
+            } else {
+                ForecastView(
+                    preprocessedData: state.preprocessedData,
+                    minForecast: state.minForecast,
+                    maxForecast: state.maxForecast,
+                    units: state.units,
+                    maxValue: state.maxYAxisValue,
+                    forecastDisplayType: state.forecastDisplayType,
+                    lastDeterminationDate: state.determinationsFromPersistence.first?.deliverAt ?? .distantPast
                 )
-                .foregroundStyle(Color("MyTrioAccentColor"))
-                .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                .interpolationMethod(.linear)
             }
 
             GlucoseChartView(
@@ -1091,6 +1106,7 @@ extension MainChartCanvas: Equatable {
             lhs.mainHeight == rhs.mainHeight &&
             lhs.cobIobHeight == rhs.cobIobHeight &&
             lhs.glucoseYDomain == rhs.glucoseYDomain &&
+            lhs.usesExperimentalForecast == rhs.usesExperimentalForecast &&
             lhs.experimentalForecast == rhs.experimentalForecast
     }
 }

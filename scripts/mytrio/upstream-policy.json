@@ -61,7 +61,7 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 b141816b73e93b75bc80c8cff26acce2f5434f40"
+        "100644 4b0619d485bcaffa29ca3e9cb9708b58d2f5b9ba"
       ],
       "purpose": "Documents automatic TestFlight chart display and the separate bolus scenario view."
     },
@@ -201,7 +201,7 @@
     "Trio/Sources/Modules/Home/View/Chart/MainChartView.swift": {
       "entries": [
         "100644 a7b9c339d797eca8f9f6cc71931f72b943786dca",
-        "100644 f14ed1456b2f8d67c6148103906959492632d032"
+        "100644 998c2511d6a02c3bfafc7dc9b1fb49797da80613"
       ],
       "purpose": "Enables the read-only experimental chart series automatically in myTrio mode on eligible test builds."
     },
