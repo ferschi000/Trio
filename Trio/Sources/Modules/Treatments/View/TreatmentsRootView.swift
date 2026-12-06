@@ -353,6 +353,10 @@ extension Treatments {
                                     .padding(.vertical)
                             }.listRowBackground(Color.chart)
 
+#if DEBUG && targetEnvironment(simulator)
+                            PredictionLabButton(allowsScenario: true, usesMmol: state.units == .mmolL)
+#endif
+
                             Section {
                                 carbsTextField()
                                     .id(FocusedField.carbs)

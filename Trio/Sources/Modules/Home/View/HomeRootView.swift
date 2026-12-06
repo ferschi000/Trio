@@ -101,6 +101,13 @@ extension Home {
                 chartInfoButton
                     .offset(x: 0, y: -18)
             }
+#if DEBUG && targetEnvironment(simulator)
+            .overlay(alignment: .bottomLeading) {
+                PredictionLabButton(allowsScenario: false, usesMmol: state.units == .mmolL)
+                    .font(.caption)
+                    .buttonStyle(.bordered)
+            }
+#endif
             .overlay(alignment: .topTrailing) {
                 // borderless capsule (not a control); centered in the basal
                 // pane band so it clears the y-axis labels on every device size

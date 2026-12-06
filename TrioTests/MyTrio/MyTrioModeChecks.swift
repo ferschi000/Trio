@@ -8,8 +8,8 @@ struct MyTrioModeChecks {
         guard let defaults = UserDefaults(suiteName: suite) else { fatalError("Missing defaults suite") }
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = MyTrioModeStore(defaults: defaults)
-        let upstream = MyTrioFeatures(customTheme: false, extendedAlgorithmDetails: false)
-        let myTrio = MyTrioFeatures(customTheme: true, extendedAlgorithmDetails: true)
+        let upstream = MyTrioFeatures(customTheme: false, extendedAlgorithmDetails: false, experimentalPrediction: false)
+        let myTrio = MyTrioFeatures(customTheme: true, extendedAlgorithmDetails: true, experimentalPrediction: true)
 
         precondition(store.mode == .original)
         precondition(store.mode.features == upstream)

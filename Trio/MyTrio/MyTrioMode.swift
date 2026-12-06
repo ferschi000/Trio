@@ -5,13 +5,15 @@ enum MyTrioMode: String, CaseIterable {
     case myTrio
 
     var features: MyTrioFeatures {
-        MyTrioFeatures(customTheme: self == .myTrio, extendedAlgorithmDetails: self == .myTrio)
+        MyTrioFeatures(customTheme: self == .myTrio, extendedAlgorithmDetails: self == .myTrio,
+                       experimentalPrediction: self == .myTrio)
     }
 }
 
 struct MyTrioFeatures: Equatable {
     let customTheme: Bool
     let extendedAlgorithmDetails: Bool
+    let experimentalPrediction: Bool
 }
 
 /// Stores just the presentation preference in the app's standard defaults.

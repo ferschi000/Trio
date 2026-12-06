@@ -26,9 +26,9 @@
     ".github/workflows/mytrio-simulator.yml": {
       "entries": [
         null,
-        "100644 f0f0b98d1af675d686725dfcf98ae56a4c6ddc32"
+        "100644 77c0d3c70833cb14124b6614567d1141905bf928"
       ],
-      "purpose": "Branch-scoped unsigned iOS Simulator compilation and artifact upload with read-only permissions"
+      "purpose": "Simulator-only build and isolated synthetic-prediction tests"
     },
     ".github/workflows/mytrio-upstream.yml": {
       "entries": [
@@ -58,12 +58,19 @@
       ],
       "purpose": "Upstream review, non-release tests, or documentation"
     },
+    "MYTRIO_LOOP_PREDICTION.md": {
+      "entries": [
+        null,
+        "100644 b17c4ce7bc928329d0920e1b67a6c16ad5baeeca"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
     "Trio.xcodeproj/project.pbxproj": {
       "entries": [
         "100644 e6f6b54ed6f85297479fd912c7a72e4536d1724e",
-        "100644 45ce950825d34f07643742fc88d2163e7ecc1014"
+        "100644 4c4f6fc220a8b8f9a7db3b35672d0cd3fd3fcd3b"
       ],
-      "purpose": "Three Swift presentation files added to the iPhone app Sources build phase"
+      "purpose": "iOS app and test source membership only"
     },
     "Trio/MyTrio/MyTrioAlgorithmDetails.swift": {
       "entries": [
@@ -75,9 +82,9 @@
     "Trio/MyTrio/MyTrioMode.swift": {
       "entries": [
         null,
-        "100644 7723a8828881699c791e42332fe9d998a04fa96a"
+        "100644 f94ab5e9fafc34fe7f574e63a6e14cfed366d451"
       ],
-      "purpose": "Isolated presentation, mode preference, or isolated test"
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/MyTrio/MyTrioPresentation.swift": {
       "entries": [
@@ -92,6 +99,41 @@
         "100644 3e80fe7dc4366a8a21f7020e09b17e1513c4154c"
       ],
       "purpose": "Isolated presentation, mode preference, or isolated test"
+    },
+    "Trio/MyTrio/Prediction/LoopPredictionEngine.swift": {
+      "entries": [
+        null,
+        "100644 d2c73b8ea50219ca3c2eacac043309b1f9353f73"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
+    "Trio/MyTrio/Prediction/PredictionEvaluation.swift": {
+      "entries": [
+        null,
+        "100644 210529007a0cbc44d9f2e46603d7701377aafa0d"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
+    "Trio/MyTrio/Prediction/PredictionFixtures.swift": {
+      "entries": [
+        null,
+        "100644 fefda5c417578a332467660d94002dffc293c733"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
+    "Trio/MyTrio/Prediction/PredictionLabView.swift": {
+      "entries": [
+        null,
+        "100644 76abc3af4e4ee5045911c32b696d7a3300110dea"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
+    "Trio/MyTrio/Prediction/PredictionSnapshot.swift": {
+      "entries": [
+        null,
+        "100644 a3606274b32fadef901cd388242d937ee70d7259"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "Trio/Resources/Assets.xcassets/MyTrioAccentColor.colorset/Contents.json": {
       "entries": [
@@ -166,9 +208,9 @@
     "Trio/Sources/Modules/Home/View/HomeRootView.swift": {
       "entries": [
         "100644 e84cac530c443f43b948ac1f516af41c209170b2",
-        "100644 28de4ca3545b28d96f2be4ed43e2fb6786084fda"
+        "100644 8b1f077c13fa56504eb3d936f264b4cc615a03e4"
       ],
-      "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
+      "purpose": "Simulator-only button attachment, no treatment state access"
     },
     "Trio/Sources/Modules/Settings/View/SettingsRootView.swift": {
       "entries": [
@@ -177,6 +219,13 @@
       ],
       "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
     },
+    "Trio/Sources/Modules/Treatments/View/TreatmentsRootView.swift": {
+      "entries": [
+        "100644 1c9730174de7f9d8859bc8a01dd7a99cb68cabd6",
+        "100644 569a86167bf0a6dc9e020a8d00c7fb9ea08a2d3b"
+      ],
+      "purpose": "Simulator-only button attachment, no treatment state access"
+    },
     "Trio/Sources/Views/TagCloudView.swift": {
       "entries": [
         "100644 52fbee414fc3cb3e6884a70b5a880e3cd56955e9",
@@ -184,12 +233,26 @@
       ],
       "purpose": "Reviewed small SwiftUI presentation hook; no service or therapy logic change"
     },
+    "TrioTests/MyTrio/LoopPredictionSimulatorTests.swift": {
+      "entries": [
+        null,
+        "100644 abcaf23e1da4e1e1966e68787c500dfb0bd6499e"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
     "TrioTests/MyTrio/MyTrioModeChecks.swift": {
       "entries": [
         null,
-        "100644 9833b0f37fec5ee49a5c9c9afaecaaf5c492f2d8"
+        "100644 4c70c3a9c9cb5d83bea1ccd77f88a24879ed65ac"
       ],
-      "purpose": "Isolated presentation, mode preference, or isolated test"
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
+    },
+    "TrioTests/MyTrio/PredictionChecks.swift": {
+      "entries": [
+        null,
+        "100644 8fa367b9fe0bc92d1eb4bd1d3ad0ada173b5fbab"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     },
     "fastlane/Fastfile": {
       "entries": [
@@ -218,6 +281,13 @@
         "100644 46442982a7e64acebe1b5f792717f11a388786ea"
       ],
       "purpose": "Upstream review, non-release tests, or documentation"
+    },
+    "scripts/mytrio/test-prediction.sh": {
+      "entries": [
+        null,
+        "100644 76df636c4465e25a3047eb36b43bd5c5ef878bdd"
+      ],
+      "purpose": "Presentation gate, isolated LoopKit experiment, tests, or documentation"
     }
   }
 }

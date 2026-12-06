@@ -994,6 +994,12 @@
 		AD1200000000000000000003 /* MyTrioMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1200000000000000000002 /* MyTrioMode.swift */; };
 		AD1200000000000000000005 /* MyTrioPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1200000000000000000004 /* MyTrioPresentation.swift */; };
 		AD1200000000000000000007 /* MyTrioAlgorithmDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1200000000000000000006 /* MyTrioAlgorithmDetails.swift */; };
+		AD1300000000000000000002 /* LoopPredictionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000001 /* LoopPredictionEngine.swift */; };
+		AD1300000000000000000004 /* PredictionEvaluation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000003 /* PredictionEvaluation.swift */; };
+		AD1300000000000000000006 /* PredictionFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000005 /* PredictionFixtures.swift */; };
+		AD1300000000000000000008 /* PredictionLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000007 /* PredictionLabView.swift */; };
+		AD130000000000000000000A /* PredictionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1300000000000000000009 /* PredictionSnapshot.swift */; };
+		AD130000000000000000000C /* LoopPredictionSimulatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD130000000000000000000B /* LoopPredictionSimulatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2080,6 +2086,12 @@
 		AD1200000000000000000002 /* MyTrioMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTrioMode.swift; sourceTree = "<group>"; };
 		AD1200000000000000000004 /* MyTrioPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTrioPresentation.swift; sourceTree = "<group>"; };
 		AD1200000000000000000006 /* MyTrioAlgorithmDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTrioAlgorithmDetails.swift; sourceTree = "<group>"; };
+		AD1300000000000000000001 /* LoopPredictionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/LoopPredictionEngine.swift"; sourceTree = SOURCE_ROOT; };
+		AD1300000000000000000003 /* PredictionEvaluation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionEvaluation.swift"; sourceTree = SOURCE_ROOT; };
+		AD1300000000000000000005 /* PredictionFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionFixtures.swift"; sourceTree = SOURCE_ROOT; };
+		AD1300000000000000000007 /* PredictionLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionLabView.swift"; sourceTree = SOURCE_ROOT; };
+		AD1300000000000000000009 /* PredictionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trio/MyTrio/Prediction/PredictionSnapshot.swift"; sourceTree = SOURCE_ROOT; };
+		AD130000000000000000000B /* LoopPredictionSimulatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrioTests/MyTrio/LoopPredictionSimulatorTests.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -3198,6 +3210,7 @@
 		38FCF3EE25E9028E0078B0D1 /* TrioTests */ = {
 			isa = PBXGroup;
 			children = (
+				AD130000000000000000000B /* LoopPredictionSimulatorTests.swift */,
 				DDDD0FFD2F4E231600F9C645 /* Mocks */,
 				DDDD0FFA2F4E22C000F9C645 /* GlucoseSmoothingTests.swift */,
 				DDDD0FFC2F4E22C000F9C645 /* GlucoseNativeConversionTests.swift */,
@@ -4815,6 +4828,11 @@
 		AD1200000000000000000001 /* MyTrio */ = {
 			isa = PBXGroup;
 			children = (
+				AD1300000000000000000009 /* PredictionSnapshot.swift */,
+				AD1300000000000000000007 /* PredictionLabView.swift */,
+				AD1300000000000000000005 /* PredictionFixtures.swift */,
+				AD1300000000000000000003 /* PredictionEvaluation.swift */,
+				AD1300000000000000000001 /* LoopPredictionEngine.swift */,
 				AD1200000000000000000002 /* MyTrioMode.swift */,
 				AD1200000000000000000004 /* MyTrioPresentation.swift */,
 				AD1200000000000000000006 /* MyTrioAlgorithmDetails.swift */,
@@ -5227,6 +5245,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD130000000000000000000A /* PredictionSnapshot.swift in Sources */,
+				AD1300000000000000000008 /* PredictionLabView.swift in Sources */,
+				AD1300000000000000000006 /* PredictionFixtures.swift in Sources */,
+				AD1300000000000000000004 /* PredictionEvaluation.swift in Sources */,
+				AD1300000000000000000002 /* LoopPredictionEngine.swift in Sources */,
 				AD1200000000000000000007 /* MyTrioAlgorithmDetails.swift in Sources */,
 				AD1200000000000000000005 /* MyTrioPresentation.swift in Sources */,
 				AD1200000000000000000003 /* MyTrioMode.swift in Sources */,
@@ -5977,6 +6000,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD130000000000000000000C /* LoopPredictionSimulatorTests.swift in Sources */,
 				3B5CD2C92D4AECD500CE213C /* ProfileCarbsTests.swift in Sources */,
 				3BEDC9932EEB27B600AC6492 /* IobConsecutiveEventsTests.swift in Sources */,
 				3B1DB90F2E63C14C00BD814B /* DetermineBasalLowEventualGlucoseTests.swift in Sources */,

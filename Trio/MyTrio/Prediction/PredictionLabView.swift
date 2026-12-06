@@ -1,0 +1,174 @@
+#if DEBUG && targetEnvironment(simulator)
+import Charts
+import SwiftUI
+
+struct PredictionLabButton: View {
+    let allowsScenario: Bool
+    let usesMmol: Bool
+    @Environment(AppState.self) private var appState: AppState?
+    @State private var presented = false
+
+    var body: some View {
+        if appState?.myTrioMode.features.experimentalPrediction == true {
+            Button {
+                presented = true
+            } label: {
+                Label("Experimentelle Prognose · Simulator", systemImage: "waveform.path")
+            }
+            .sheet(isPresented: $presented) {
+                NavigationStack {
+                    PredictionLabView(allowsScenario: allowsScenario, usesMmol: usesMmol)
+                }
+            }
+            .onChange(of: appState?.myTrioMode) { _, _ in presented = false }
+        }
+    }
+}
+
+private struct PredictionLabView: View {
+    let allowsScenario: Bool
+    let usesMmol: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var fixture = PredictionFixture.stable
+    @State private var scenario = PredictionScenario()
+    @State private var integral = false
+    @State private var result: Curves?
+    @State private var loading = true
+    @State private var failure = false
+    @State private var details = false
+
+    private struct Request: Equatable, Sendable {
+        let fixture: PredictionFixture
+        let scenario: PredictionScenario
+        let integral: Bool
+    }
+
+    private struct Curves: Sendable {
+        let baseline: ExperimentalPrediction
+        let hypothetical: ExperimentalPrediction?
+        let reference: Date
+    }
+
+    private var request: Request {
+        Request(fixture: fixture, scenario: allowsScenario ? scenario : .init(), integral: integral)
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Label("Experimentell · synthetische Testdaten", systemImage: "flask")
+                Text("Diese Kurven sind unabhängig von der aktuellen Therapie und dem Trio-Bolusrechner.")
+                Picker("Testfall", selection: $fixture) {
+                    ForEach(PredictionFixture.allCases) { Text($0.rawValue).tag($0) }
+                }
+                Toggle("Integral RC verwenden", isOn: $integral)
+            }
+            if allowsScenario {
+                Section("Hypothetische Eingaben") {
+                    TextField("Kohlenhydrate (g)", value: $scenario.grams, format: .number).keyboardType(.decimalPad)
+                    TextField("Angenommenes Insulin (IE)", value: $scenario.units, format: .number).keyboardType(.decimalPad)
+                    Stepper("Kohlenhydrate in \(scenario.mealDelayMinutes) min", value: $scenario.mealDelayMinutes, in: 0...120, step: 5)
+                    Stepper("Insulin in \(scenario.insulinDelayMinutes) min", value: $scenario.insulinDelayMinutes, in: 0...120, step: 5)
+                    Stepper("Resorptionsannahme \(scenario.absorptionMinutes) min", value: $scenario.absorptionMinutes, in: 15...360, step: 15)
+                }
+            }
+
+            Section(usesMmol ? "Glukose · mmol/L" : "Glukose · mg/dL") {
+                if loading {
+                    ProgressView("Prognose wird berechnet")
+                } else if let result {
+                    Chart {
+                        ForEach(result.baseline.points, id: \.date) { point in
+                            LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
+                                     series: .value("Prognose", "A"))
+                                .foregroundStyle(Color("MyTrioAccentColor"))
+                                .interpolationMethod(.linear)
+                        }
+                        if let hypothetical = result.hypothetical {
+                            ForEach(hypothetical.points, id: \.date) { point in
+                                LineMark(x: .value("Zeit", point.date), y: .value("Glukose", display(point.mgdL)),
+                                         series: .value("Prognose", "B"))
+                                    .foregroundStyle(Color.cyan)
+                                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                                    .interpolationMethod(.linear)
+                            }
+                        }
+                    }
+                    .frame(height: 220)
+                    Text(result.hypothetical == nil ? "A · Ohne zusätzliche Eingaben" :
+                            "A · Ohne zusätzliche Eingaben · B · Hypothetische Eingaben (gestrichelt)")
+                } else if failure {
+                    Text("Testdaten fehlen oder sind ungültig. Es wird keine Prognose angezeigt.")
+                }
+            }
+        }
+        .navigationTitle("myTrio-Prognoselabor")
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Details", systemImage: "info.circle") { details = true }
+            }
+        }
+        .sheet(isPresented: $details) {
+            NavigationStack {
+                List {
+                    Section("Modell") {
+                        Text(LoopPredictionEngine.version)
+                        Text(integral ? "Integral Retrospective Correction" : "Standard Retrospective Correction")
+                        Text("Synthetische Messwerte · 5-Minuten-Raster · 370 Minuten Horizont")
+                        Text("Humalog, im Modellwechsel-Test zusätzlich Fiasp. Keine ausstehenden realen Abgaben.")
+                        Text("Hypothetische Resorption: \(scenario.absorptionMinutes) Minuten.")
+                        if let result { Text("Feste Referenzzeit: \(result.reference.formatted())") }
+                    }
+                    if let result {
+                        ForEach(result.baseline.effects, id: \.name) { effect in
+                            Section(effect.name) {
+                                if effect.points.isEmpty {
+                                    Text("Kein Effekt aus dem Modell verfügbar.")
+                                } else {
+                                    Chart {
+                                        ForEach(effect.points, id: \.date) { point in
+                                            LineMark(x: .value("Zeit", point.date), y: .value("Effekt", display(point.mgdL)))
+                                        }
+                                    }
+                                    .frame(height: 100)
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("Prognosedetails")
+                .toolbar { Button("Schließen") { details = false } }
+            }
+        }
+        .task(id: request) { await calculate(request) }
+    }
+
+    private func display(_ mgdL: Double) -> Double { usesMmol ? mgdL / 18.01559 : mgdL }
+
+    @MainActor private func calculate(_ input: Request) async {
+        loading = true
+        result = nil
+        failure = false
+        do {
+            try await Task.sleep(for: .milliseconds(300))
+            let work = Task.detached(priority: .utility) {
+                let snapshot = input.fixture.snapshot
+                let base = try LoopPredictionEngine.calculate(snapshot, integralCorrection: input.integral)
+                let hypothetical = input.scenario == .init() ? nil :
+                    try LoopPredictionEngine.calculate(snapshot, scenario: input.scenario, integralCorrection: input.integral)
+                return Curves(baseline: base, hypothetical: hypothetical, reference: snapshot.reference)
+            }
+            let calculated = try await withTaskCancellationHandler(operation: { try await work.value },
+                                                                   onCancel: { work.cancel() })
+            guard !Task.isCancelled else { return }
+            result = calculated
+            loading = false
+        } catch {
+            guard !Task.isCancelled else { return }
+            loading = false
+            failure = true
+        }
+    }
+}
+#endif
