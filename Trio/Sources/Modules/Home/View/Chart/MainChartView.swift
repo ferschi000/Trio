@@ -1038,18 +1038,7 @@ extension MainChartCanvas {
                     .asMmolL
             )
 
-            if usesExperimentalForecast {
-                ForEach(experimentalForecast.filter { (windowStart ... windowEnd).contains($0.date) }, id: \.date) { point in
-                    LineMark(
-                        x: .value("Time", point.date),
-                        y: .value("Glucose", Decimal(units == .mmolL ? point.mgdL / 18.01559 : point.mgdL)),
-                        series: .value("Forecast", "myTrio")
-                    )
-                    .foregroundStyle(Color("MyTrioAccentColor"))
-                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                    .interpolationMethod(.linear)
-                }
-            } else {
+            if !usesExperimentalForecast {
                 ForecastView(
                     preprocessedData: state.preprocessedData,
                     minForecast: state.minForecast,
@@ -1083,9 +1072,37 @@ extension MainChartCanvas {
             "zt": Color.zt,
             "cob": Color.orange
         ])
-        // Changing modes replaces all forecast series at once. Give the
-        // glucose plot a fresh identity while keeping the surrounding pan state.
-        .id(usesExperimentalForecast)
+        .chartOverlay { proxy in
+            if !experimentalForecast.isEmpty {
+                GeometryReader { geometry in
+                    if let anchor = proxy.plotFrame {
+                        let frame = geometry[anchor]
+                        let positions = experimentalForecast.compactMap { point -> CGPoint? in
+                            let value = units == .mmolL ? point.mgdL / 18.01559 : point.mgdL
+                            guard let x = proxy.position(forX: point.date),
+                                  let y = proxy.position(forY: Decimal(value)),
+                                  x.isFinite, y.isFinite else { return nil }
+                            return CGPoint(x: x, y: y)
+                        }
+                        Canvas { context, _ in
+                            guard let first = positions.first else { return }
+                            var path = Path()
+                            path.move(to: first)
+                            for position in positions.dropFirst() {
+                                path.addLine(to: position)
+                            }
+                            context.stroke(path, with: .color(Color("MyTrioAccentColor")),
+                                           style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                        }
+                        .frame(width: frame.width, height: frame.height)
+                        .clipped()
+                        .position(x: frame.midX, y: frame.midY)
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
     }
 }
 

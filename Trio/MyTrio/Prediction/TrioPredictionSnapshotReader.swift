@@ -26,9 +26,8 @@ enum TrioPredictionSnapshotReader {
         return try await context.perform {
             try context.setQueryGenerationFrom(.current)
             let pumpStatus = OpenAPS_Battery.fetchRequest()
-            pumpStatus.predicate = NSPredicate(format: "date BETWEEN %@", argumentArray: [
-                [reference.addingTimeInterval(-20 * 60), reference]
-            ])
+            pumpStatus.predicate = NSPredicate(format: "date >= %@ AND date <= %@",
+                                               reference.addingTimeInterval(-20 * 60) as NSDate, reference as NSDate)
             pumpStatus.fetchLimit = 1
             guard try !context.fetch(pumpStatus).isEmpty else { throw Unavailable.pumpStatus }
 
@@ -43,8 +42,8 @@ enum TrioPredictionSnapshotReader {
 
             let glucoseRequest = GlucoseStored.fetchRequest()
             let glucoseStart = reference.addingTimeInterval(-3 * 3600)
-            glucoseRequest.predicate = NSPredicate(format: "date BETWEEN %@ AND isManual == NO",
-                                                    argumentArray: [[glucoseStart, reference]])
+            glucoseRequest.predicate = NSPredicate(format: "date >= %@ AND date <= %@ AND isManual == NO",
+                                                    glucoseStart as NSDate, reference as NSDate)
             glucoseRequest.sortDescriptors = [NSSortDescriptor(key: "date", ascending: true)]
             let glucose = try context.fetch(glucoseRequest).map { row in
                 guard let date = row.date else { throw PredictionSnapshot.Problem.invalidGlucose }
@@ -55,8 +54,8 @@ enum TrioPredictionSnapshotReader {
             guard reference.timeIntervalSince(latest.date) <= 600 else { throw PredictionSnapshot.Problem.staleGlucose }
 
             let mealRequest = CarbEntryStored.fetchRequest()
-            mealRequest.predicate = NSPredicate(format: "date BETWEEN %@ AND isFPU == NO",
-                                                  argumentArray: [[start, reference]])
+            mealRequest.predicate = NSPredicate(format: "date >= %@ AND date <= %@ AND isFPU == NO",
+                                                  start as NSDate, reference as NSDate)
             let meals = try context.fetch(mealRequest).compactMap { row -> PredictionSnapshot.Meal? in
                 guard let date = row.date, let id = row.id, row.carbs.isFinite, row.carbs >= 0 else {
                     throw Unavailable.meals
@@ -77,9 +76,9 @@ enum TrioPredictionSnapshotReader {
         typealias Event = PumpEventStored.EventType
         let request = PumpEventStored.fetchRequest()
         request.predicate = NSPredicate(
-            format: "(timestamp BETWEEN %@ OR tempBasal.endDate > %@ OR isMutable == YES) AND type IN %@",
+            format: "((timestamp >= %@ AND timestamp <= %@) OR tempBasal.endDate > %@ OR isMutable == YES) AND type IN %@",
             argumentArray: [
-                [start, reference], start,
+                start, reference, start,
                 [Event.bolus, .smb, .isExternal, .mealBolus, .correctionBolus, .snackBolus,
                  .tempBasal, .pumpSuspend, .pumpResume].map(\.rawValue)
             ]
@@ -157,17 +156,20 @@ enum TrioPredictionSnapshotReader {
         })
         let carbs = try profile(carbEntries.schedule.map { ($0.offset, NSDecimalNumber(decimal: $0.ratio).doubleValue) })
         let calendar = Calendar.current
-        func value(at date: Date, in profile: Profile) -> Double {
+        func value(at date: Date, in profile: Profile) throws -> Double {
             let time = calendar.dateComponents([.hour, .minute], from: date)
             let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
-            return profile.filter { $0.key <= minute }.max { $0.key < $1.key }!.value
+            guard let entry = profile.filter({ $0.key <= minute }).max(by: { $0.key < $1.key }) else {
+                throw Unavailable.profiles
+            }
+            return entry.value
         }
-        func values(at date: Date) -> (Double, Double, Double) {
-            (value(at: date, in: basal), value(at: date, in: sensitivity), value(at: date, in: carbs))
+        func values(at date: Date) throws -> (Double, Double, Double) {
+            try (value(at: date, in: basal), value(at: date, in: sensitivity), value(at: date, in: carbs))
         }
         let end = reference.addingTimeInterval(PredictionSnapshot.horizon)
         var segmentStart = start
-        var current = values(at: start)
+        var current = try values(at: start)
         var schedule: [PredictionSnapshot.Schedule] = []
         func append(until date: Date) {
             schedule.append(.init(start: segmentStart, end: date, knownAt: reference,
@@ -176,7 +178,7 @@ enum TrioPredictionSnapshotReader {
         // Align to wall-clock minute boundaries, including repeated/skipped hours on DST transitions.
         var boundary = calendar.dateInterval(of: .minute, for: start)?.end ?? start.addingTimeInterval(60)
         while boundary < end {
-            let next = values(at: boundary)
+            let next = try values(at: boundary)
             if next != current {
                 append(until: boundary)
                 segmentStart = boundary
