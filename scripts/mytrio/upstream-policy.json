@@ -12,7 +12,7 @@
     ".github/workflows/build_trio.yml": {
       "entries": [
         "100644 69ce6bf4543b0d0509e0cc083edb3c6fe3ec473e",
-        "100644 e81f8ef9396eadf688472bd97d6b42b6d5739f69"
+        "100644 f24994980373d748bfc91f551e4c10a2293c54a6"
       ],
       "purpose": "Existing myTrio build and Apple identity workflow differences reviewed against the original fork head; archive flag for the isolated synthetic lab on manually dispatched myTrio-dev TestFlight builds"
     },
@@ -61,7 +61,7 @@
     "MYTRIO_LOOP_PREDICTION.md": {
       "entries": [
         null,
-        "100644 bcfe72ee987586687e6928010ed8a8b0fd3d4a8a"
+        "100644 acb9233b9cd49347e002027e939265be7c9f38e0"
       ],
       "purpose": "Documents the inline bolus preview, its model and data limitations."
     },

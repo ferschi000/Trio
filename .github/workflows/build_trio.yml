@@ -2,6 +2,11 @@ name: 4. Build Trio
 run-name: Build Trio (${{ github.ref_name }})
 on:
   workflow_dispatch:
+    inputs:
+      enable_prediction:
+        description: Include myTrio prediction (diagnostic comparison only)
+        type: boolean
+        default: false
 
 env:
   GH_PAT: ${{ secrets.GH_PAT }}
@@ -254,6 +259,7 @@ jobs:
       - name: Configure build-only Swift flags
         env:
           DISABLE_DEV_WARNING: ${{ vars.DEV_BRANCH_WARNING_DISABLED }}
+          ENABLE_PREDICTION: ${{ inputs.enable_prediction }}
         shell: bash
         run: |
           set -euo pipefail
@@ -262,8 +268,11 @@ jobs:
             conditions+=" DEV_BRANCH_WARNING_DISABLED"
             echo "::warning::Development branch warning disabled for this build."
           fi
-          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' && "$GITHUB_REF" == 'refs/heads/myTrio-dev' ]]; then
+          if [[ "$GITHUB_REF" == 'refs/heads/myTrio-dev' && "$ENABLE_PREDICTION" == 'true' ]]; then
             conditions+=" MYTRIO_PREDICTION_TESTFLIGHT"
+            echo "### myTrio prognosis: included" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$GITHUB_REF" == 'refs/heads/myTrio-dev' ]]; then
+            echo "### myTrio prognosis: excluded for crash isolation" >> "$GITHUB_STEP_SUMMARY"
           fi
           if [[ "$conditions" != '$(inherited)' ]]; then
             printf 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = %s\n' "$conditions" >> ConfigOverride.xcconfig
