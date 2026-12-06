@@ -416,7 +416,7 @@ extension Home {
                             systemImage: "gear"
                         ).accessibilityLabel(Text("Settings")) }.tag(3)
                 }
-                .tint(Color.tabBar)
+                .tint(appState.myTrioTheme.tabBar)
 
                 // fixed distance from the physical screen bottom; immune to
                 // safe-area changes (keyboard, accessories)
@@ -456,7 +456,7 @@ extension Home {
         private var treatmentButton: some View {
             Image(systemName: "plus.circle.fill")
                 .font(.system(size: 40))
-                .foregroundStyle(Color.tabBar)
+                .foregroundStyle(appState.myTrioTheme.tabBar)
                 .padding(.vertical, 2)
                 .padding(.horizontal, 24)
                 .contentShape(Rectangle())
@@ -550,7 +550,7 @@ extension Home {
                             systemImage: "gear"
                         ) }.tag(3)
                 }
-                .tint(Color.tabBar)
+                .tint(appState.myTrioTheme.tabBar)
 
                 treatmentButton
             }.ignoresSafeArea(.keyboard, edges: .bottom).blur(radius: state.waitForSuggestion ? 8 : 0)

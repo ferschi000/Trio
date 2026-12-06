@@ -354,6 +354,7 @@ extension Notification.Name {
                                 coreDataStack.persistentContainer.viewContext
                             )
                             .environment(appState)
+                            .tint(appState.myTrioTheme.accent)
                             .environmentObject(Icons())
                             .onOpenURL(perform: handleURL)
                     }
@@ -371,6 +372,7 @@ extension Notification.Name {
                         .preferredColorScheme(colorScheme(for: colorSchemePreference) ?? nil)
                         .environment(\.managedObjectContext, coreDataStack.persistentContainer.viewContext)
                         .environment(appState)
+                        .tint(appState.myTrioTheme.accent)
                         .environmentObject(Icons())
                         .onOpenURL(perform: handleURL)
                 }

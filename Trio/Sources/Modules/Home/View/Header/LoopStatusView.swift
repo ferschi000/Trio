@@ -80,7 +80,7 @@ struct LoopStatusView: View {
                     TagCloudView(
                         tags: getComputedTags(determination),
                         shouldParseToMmolL: state.units == .mmolL,
-                        showsParameterHelp: true
+                        showsParameterHelp: appState.myTrioMode.features.extendedAlgorithmDetails
                     )
 
                     Text("Current Algorithm Reasoning").bold().padding(.top)
@@ -88,7 +88,8 @@ struct LoopStatusView: View {
                     Text(
                         self
                             .parseReasonConclusion(
-                                expandedReason(determination),
+                                appState.myTrioMode.features.extendedAlgorithmDetails ?
+                                    MyTrioAlgorithmDetails.expandedReason(determination.reason ?? "") : determination.reasonConclusion,
                                 isMmolL: state.units == .mmolL
                             )
                     )
@@ -317,30 +318,11 @@ struct LoopStatusView: View {
         return updatedConclusion.capitalizingFirstLetter()
     }
 
-    private func expandedReason(_ determination: OrefDetermination) -> String {
-        let reason = determination.reason ?? ""
-        let parts = reason.components(separatedBy: "; ")
-        return parts.count > 1 ? parts.dropFirst().joined(separator: "; ") : reason
-    }
-
     private func getComputedTags(_ determination: OrefDetermination) -> [String] {
         var tags: [String] = determination.reasonParts
-
-        func appendMetric(_ name: String, _ value: NSDecimalNumber?, glucose: Bool = false) {
-            guard let value, value != .notANumber,
-                  !tags.contains(where: { $0.hasPrefix(name + ":") || $0.hasPrefix(name + " ") })
-            else { return }
-            let display = glucose && state.units == .mmolL
-                ? value.decimalValue.asMmolL.description : value.stringValue
-            tags.append("\(name): \(display)")
+        if appState.myTrioMode.features.extendedAlgorithmDetails {
+            MyTrioAlgorithmDetails.addMetrics(from: determination, to: &tags, isMmolL: state.units == .mmolL)
         }
-
-        appendMetric("Eventual BG", determination.eventualBG, glucose: true)
-        appendMetric("InsulinReq", determination.insulinReq)
-        appendMetric("IOB", determination.iob)
-        appendMetric("Expected Delta", determination.expectedDelta, glucose: true)
-        appendMetric("Min Delta", determination.minDelta, glucose: true)
-        appendMetric("Threshold", determination.threshold, glucose: true)
 
         if state.isSmoothingEnabled {
             tags.append("Smoothing: On")

@@ -141,6 +141,7 @@ extension Settings {
         var body: some View {
             List {
                 if searchText.isEmpty {
+                    MyTrioModeSection()
                     let buildDetails = BuildDetails.shared
 
                     /// The current development version of the app.
